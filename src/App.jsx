@@ -16,6 +16,7 @@ import Personal     from './components/Personal'
 import PlacesMap    from './components/PlacesMap'
 import Contact      from './components/Contact'
 import Footer       from './components/Footer'
+import { Analytics } from "@vercel/analytics/next"
 
 function Divider() { return <hr className="app-divider" /> }
 
@@ -90,6 +91,7 @@ export default function App() {
           <PlacesMap />
           <Divider />
           <Contact />
+          <Analytics />
           <Footer />
         </main>
       </div>
