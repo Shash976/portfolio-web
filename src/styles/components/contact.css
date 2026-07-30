@@ -1,0 +1,37 @@
+/* Contact letter
+   Edit this file to change how contact letter looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/contact.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.contact-letter-wrapper { display: flex; }
+.contact-letter {
+  background: var(--paper-2);
+  box-shadow: 0 0 0 1px var(--bd), 0 8px 28px rgba(28,25,23,.09);
+  padding: var(--line-unit) calc(var(--line-unit) * 1.25);
+  width: 100%; max-width: 640px; position: relative; border-radius: 3px;
+  transform: rotate(-.25deg);
+}
+[data-theme='dark'] .contact-letter { box-shadow: 0 0 0 1px var(--bd), 0 8px 28px rgba(0,0,0,.55); }
+.contact-header-field { height: var(--line-unit); display: flex; gap: .5rem; align-items: baseline; font-family: var(--font-hand); font-size: 1.15rem; line-height: var(--line-unit); color: var(--ink); }
+.contact-label { color: var(--pencil); font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.contact-value { font-weight: 600; }
+.contact-content { margin-top: var(--line-unit); }
+.contact-paragraph { font-family: var(--font-body); font-size: 1.05rem; line-height: var(--line-unit); color: var(--ink); }
+.contact-links { display: flex; flex-direction: column; margin: var(--line-unit) 0; }
+.contact-link {
+  font-family: var(--font-hand); font-size: 1.12rem; color: var(--blue-pen);
+  text-decoration: none; display: inline-flex; align-items: center; gap: .5rem;
+  align-self: flex-start; position: relative; line-height: var(--line-unit);
+}
+.contact-link::after { content: ''; position: absolute; bottom: 6px; left: 0; right: 0; height: 1.2px; background: var(--blue-pen); opacity: .45; border-radius: 1px; }
+.contact-link:hover { color: var(--ink); }
+.contact-link:hover::after { background: var(--ink); opacity: .75; }
+.contact-link-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.contact-signature { display: flex; flex-direction: column; align-items: flex-end; padding-right: 1.5rem; }
+.contact-sig-label { font-family: var(--font-hand); font-size: 1.1rem; color: var(--pencil); margin: 0; line-height: var(--line-unit); }
+.contact-sig-name { font-family: var(--font-hand); font-size: 1.85rem; font-weight: 700; color: var(--red-pen); margin: 0; transform: rotate(-1.5deg); line-height: calc(var(--line-unit) * 2); letter-spacing: -.01em; }

@@ -1,0 +1,231 @@
+/* The desk margin: prints taped either side of the sheet, threaded to the page.
+   Edit this file to change how the margin prints look. Tokens (colour, font, the
+   36px grid, the print width and the cutoff) live in src/theme.js; the prints
+   themselves live in src/content/marginalia.js.
+
+   HARD RULE: nothing in this file may add height to the page flow. The layer is
+   absolutely positioned and contributes none by construction -- but the
+   narrow-screen disclosure at the bottom of this file runs inside the flow, and
+   every height there is a whole multiple of --line-unit. See CLAUDE.md.
+*/
+
+/* ─── THE LAYER ──────────────────────────────────────────────────────────────
+   Above the sheet, so a thread reads as string laid over the paper and the pin
+   lands on the page. Below the paper grain (z-index 9999), so the grain falls
+   across the prints and the whole desk shares one texture.
+   ─────────────────────────────────────────────────────────────────────────── */
+.marginalia {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mthreads { position: absolute; top: 0; left: 0; overflow: visible; }
+
+/* ─── THREADS ────────────────────────────────────────────────────────────────
+   Pencil, not red or blue. Red means patent filed and blue means published on
+   this page, and a decorative thread would spend that meaning.
+   ─────────────────────────────────────────────────────────────────────────── */
+.mthread-line {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: .5;
+  transition: opacity .3s ease, stroke-width .3s ease;
+}
+.mthread-pin {
+  fill: var(--pencil);
+  opacity: .62;
+  transition: opacity .3s ease;
+}
+.mthread-pin-tick {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: .45;
+  transition: opacity .3s ease;
+}
+
+.mthread-lit .mthread-line { opacity: .92; stroke-width: 1.4; }
+.mthread-lit .mthread-pin,
+.mthread-lit .mthread-pin-tick { opacity: 1; }
+
+/* ─── A PRINT ────────────────────────────────────────────────────────────────
+   Frame is units * 36 and the caption exactly one more rule, so a print is a
+   whole number of rules tall and lines up with the ruling on the sheet.
+   ─────────────────────────────────────────────────────────────────────────── */
+.mprint {
+  position: absolute;
+  width: var(--print-w, 192px);
+  pointer-events: auto;
+  transform: rotate(var(--mprint-tilt, -1.4deg));
+  transition: transform .3s ease;
+}
+
+.mprint-frame {
+  position: relative;
+  height: calc(var(--line-unit) * var(--mprint-units, 4));
+  overflow: hidden;
+  background: var(--paper-3);
+  box-shadow: 0 0 0 1px var(--bd), 0 3px 14px rgba(28, 25, 23, .10);
+  border-radius: 2px;
+}
+[data-theme='dark'] .mprint-frame {
+  box-shadow: 0 0 0 1px var(--bd), 0 4px 18px rgba(0, 0, 0, .55);
+}
+
+.mprint-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The same roll of tape used on the project cards and on Snapshot. */
+.mprint-tape {
+  position: absolute; z-index: 1;
+  top: -10px; left: 50%;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 68px; height: 19px;
+  background: rgba(214, 205, 180, .55);
+  border-left: 1px dashed rgba(28, 25, 23, .08);
+  border-right: 1px dashed rgba(28, 25, 23, .08);
+}
+[data-theme='dark'] .mprint-tape {
+  background: rgba(120, 110, 88, .34);
+  border-left-color: rgba(234, 228, 212, .08);
+  border-right-color: rgba(234, 228, 212, .08);
+}
+
+/* Exactly one line-unit, so a captioned print stays a whole number of rules. */
+.mprint-caption {
+  font-family: var(--font-hand);
+  font-size: .95rem;
+  line-height: var(--line-unit);
+  height: var(--line-unit);
+  color: var(--pencil);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── PLACEHOLDER ────────────────────────────────────────────────────────────
+   No file yet. Says so plainly rather than leaving a gap that reads as a bug.
+   ─────────────────────────────────────────────────────────────────────────── */
+.mprint-placeholder {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  background: var(--paper-2);
+}
+.mprint-placeholder-mark {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+.mprint-placeholder-mark path {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: .6;
+  opacity: .22;
+  vector-effect: non-scaling-stroke;
+}
+.mprint-placeholder-label {
+  position: relative;
+  font-family: var(--font-hand);
+  font-size: .95rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--ink-3);
+  opacity: .8;
+}
+
+/* ─── HOVER ──────────────────────────────────────────────────────────────────
+   The print lifts, and the thing it points at is marked, so a long thread still
+   reads. The mark is an absolutely positioned ::after -- it costs no height, so
+   the ruled grid is untouched.
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-anchor] { position: relative; }
+
+[data-anchor][data-lit]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(var(--line-unit) - 6px);
+  width: 100%;
+  max-width: 22rem;
+  height: 4px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='4'%3E%3Cpath d='M0 2.6 Q10 1.2 20 2.4 T40 2' fill='none' stroke='%236E6154' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 40px 4px;
+  pointer-events: none;
+}
+[data-theme='dark'] [data-anchor][data-lit]::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='4'%3E%3Cpath d='M0 2.6 Q10 1.2 20 2.4 T40 2' fill='none' stroke='%239A8F7C' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mprint:hover {
+    transform: rotate(calc(var(--mprint-tilt, -1.4deg) * -0.3)) translateY(-3px);
+  }
+}
+
+/* ─── NARROW SCREENS ─────────────────────────────────────────────────────────
+   Below the cutoff the desk layer is never mounted. Section-tier prints render
+   in the page body through Snapshot; item-tier prints go behind a tap on their
+   sub-heading.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* An inline-block in a line box descends below the baseline and adds about 2px,
+   which would walk every rule below this heading off the grid. `display: inline`
+   is asked for, but Blink blockifies a button back to inline-block whatever you
+   write -- so the strut is neutralised instead: the button inherits the line
+   height of the row it sits in and aligns on the baseline, which makes its box
+   exactly the line box it is already in and leaves the row at 36px. */
+.print-toggle {
+  display: inline;
+  font: inherit;
+  line-height: inherit;
+  vertical-align: baseline;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: inherit;
+  cursor: inherit;
+}
+
+/* The clip mark, absolutely positioned so it contributes no height. */
+.print-toggle-mark {
+  position: absolute;
+  top: calc(var(--line-unit) / 2 - 7px);
+  width: 14px;
+  height: 14px;
+  margin-left: 8px;
+  background-color: var(--pencil);
+  opacity: .6;
+  -webkit-mask: var(--clip-mask) center / contain no-repeat;
+  mask: var(--clip-mask) center / contain no-repeat;
+  transition: opacity .2s ease;
+}
+.print-toggle:hover .print-toggle-mark,
+.print-toggle[aria-expanded='true'] .print-toggle-mark { opacity: 1; }
+
+/* The same print, in the flow instead of on the desk. Still units * 36 plus one
+   rule for the caption, so it costs the grid a whole number of lines. */
+.mprint-inline {
+  position: static;
+  flex: 0 0 auto;
+  width: var(--print-w, 192px);
+  max-width: 100%;
+}
+
+.print-reveal { flex: 0 0 auto; }
+.print-inline { margin-bottom: var(--line-unit); }
+
+@media (max-width: 860px) {
+  .mprint-inline { width: 100%; max-width: 320px; }
+  .print-reveal { margin-top: var(--line-unit); }
+}

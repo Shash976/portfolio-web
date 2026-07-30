@@ -1,0 +1,58 @@
+/* Research and lab blocks
+   Edit this file to change how research and lab blocks looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/research.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.research-container { display: flex; flex-direction: column; }
+.research-status-group + .research-status-group { margin-top: var(--line-unit); }
+.research-status-label { height: var(--line-unit); line-height: var(--line-unit); }
+.research-status-pencil {
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .12em; color: var(--pencil); text-transform: uppercase;
+}
+
+/* ─── LAB BLOCK ────────────────────────────────────────────────────────────── */
+.lab-block + .lab-block { margin-top: var(--line-unit); }
+.lab-name {
+  font-family: var(--font-hand); font-size: 1.55rem; font-weight: 700;
+  line-height: var(--line-unit); color: var(--ink); margin: 0; display: table;
+}
+.lab-meta {
+  font-family: var(--font-mono); font-size: .75rem;
+  text-transform: uppercase; letter-spacing: .05em;
+  color: var(--pencil); line-height: var(--line-unit); margin: 0;
+}
+.lab-projects { display: flex; flex-direction: column; }
+.lab-project-card {
+  position: relative; padding-left: 1.25rem;
+  transition: transform .2s ease;
+}
+.lab-project-card + .lab-project-card { margin-top: var(--line-unit); }
+.lab-project-card:hover { transform: translateX(4px); }
+.lab-project-card::before {
+  content: ''; position: absolute;
+  top: 8px; bottom: 8px; left: 0; width: 2.5px; border-radius: 1px;
+}
+.lab-border-plain::before { background: var(--ink-3); opacity: .5; }
+.lab-border-red::before   { background: var(--red-pen);  opacity: .8; }
+.lab-border-blue::before  { background: var(--blue-pen); opacity: .8; }
+.lab-project-name {
+  font-family: var(--font-hand); font-size: 1.22rem; font-weight: 600;
+  line-height: var(--line-unit); color: var(--ink); margin: 0;
+}
+.lab-full-title {
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .04em; color: var(--pencil);
+  line-height: var(--line-unit); margin: 0;
+  max-width: var(--measure);
+}
+.lab-project-desc {
+  font-family: var(--font-body); font-size: 1rem;
+  line-height: var(--line-unit); color: var(--ink-2); margin: 0;
+  max-width: var(--measure);
+}

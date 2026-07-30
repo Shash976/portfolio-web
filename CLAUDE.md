@@ -1,0 +1,233 @@
+# CLAUDE.md
+
+Shashwat Goel's portfolio. A single ruled sheet of notebook paper on a desk, with
+nine sections written onto it.
+
+Vite + React 18. No Tailwind, no CSS modules, no TypeScript, no test runner.
+
+```bash
+npm run dev
+```
+
+`npm run build`, `npm run preview`. There is no lint, test or typecheck script --
+the checks that matter here are run in the browser console and are written out
+below.
+
+---
+
+## The one rule that matters
+
+**Every block-level height in the page flow must be a whole multiple of
+`--line-unit` (36px).**
+
+The ruled lines are painted on `.notebookPage` as a repeating gradient. They do
+not know what the text is doing. If any element in the flow is 37px tall, every
+line of copy below it sits 1px off its rule, and the error accumulates down the
+page. Before July 2026 the drift reached 16px by mid-page.
+
+It degrades silently. It is invisible in a diff and invisible in code review. It
+has to be measured in a browser. Run the structural check below after touching
+any layout CSS.
+
+### The four traps
+
+1. **1px borders in the flow.** A border adds height. Draw dividers from an
+   absolutely positioned `::after`, and card frames from
+   `box-shadow: 0 0 0 1px`. See `.exp-card`, `.pub-item`, `.personal-card`.
+2. **`display: inline-block` on a shrink-to-fit heading.** The parent's line-box
+   strut descends below the element and adds ~2px. Use `display: table`. This is
+   why `h2`, `.lab-name` and `.pub-doi-link` are all `table`.
+3. **Caveat's content area is ~2.1em.** A Caveat element above ~17px inside a
+   36px line box overflows it by ~1px. Pin those rows with an explicit `height`.
+4. **Baseline-aligned flex rows with mixed font sizes** grow past 36px. Pin the
+   height or use `align-items: center`. See `.eyebrow-row`, `.about-card-row`.
+
+### Where growth is free
+
+Three places are exempt because their height does not follow their content:
+
+- **`.nav`** -- fixed at `calc(var(--line-unit) * 2)`, `align-items: center`.
+- **`.loader`** -- `position: fixed`, outside the flow entirely.
+- **`.personal-grid`** -- `grid-auto-rows: calc(var(--line-unit) * 7)`, so the
+  cassette internals (the only rows on the page not on a 36px line-height) cannot
+  reach the ruling.
+
+---
+
+## The checks
+
+Run both in the browser console at **375, 600, 810, 1000 and 1440**, in both
+themes. Resizing is enough; no reload needed for the structural one.
+
+### 1. Structural -- this is the real gate
+
+Every direct child of the sheet, modulo 36. **Must return `[]` at every width.**
+
+```js
+[...document.querySelector('.notebookPage').children]
+  .map(c => ({ cls: String(c.className), h: +c.getBoundingClientRect().height.toFixed(2),
+               mod: +(c.getBoundingClientRect().height % 36).toFixed(2) }))
+  .filter(o => o.mod > 0.5 && o.mod < 35.5)
+```
+
+### 2. Baseline deltas -- a consistency check, not a pass/fail
+
+How far each prose block's first baseline sits from the nearest rule.
+
+```js
+(() => {
+  const cs = getComputedStyle(document.documentElement);
+  const UNIT = parseFloat(cs.getPropertyValue('--line-unit'));
+  const OFFSET = parseFloat(cs.getPropertyValue('--line-offset'));
+  const pageTop = document.querySelector('.notebookPage').getBoundingClientRect().top + scrollY;
+  const delta = sel => {
+    const el = document.querySelector(sel);
+    if (!el) return 'MISSING';
+    const probe = document.createElement('span');
+    probe.style.cssText = 'display:inline-block;width:0;height:0;';
+    el.insertBefore(probe, el.firstChild);
+    const baseline = probe.getBoundingClientRect().bottom + scrollY;
+    probe.remove();
+    let d = (((baseline - pageTop - OFFSET) % UNIT) + UNIT) % UNIT;
+    if (d > UNIT / 2) d -= UNIT;
+    return +d.toFixed(2);
+  };
+  return ['.hero-paragraph', '.about-text', '.lab-project-desc', '.exp-summary',
+          '.pub-citation', '.proj-desc', '.map-intro'].map(s => [s, delta(s)]);
+})()
+```
+
+**Current readings, measured 2026-07-30 at 1440px:** every selector reads
+**`5`** except `.hero-paragraph`, which reads **`-5`**.
+
+Record what it prints, do not chase a target. The number is not meant to be
+zero -- `grid.baselineIntoBlock` in `src/theme.js` is a measured property of
+Georgia, not a setting. What matters is that the readings stay **consistent with
+each other**; one selector drifting away from the others is the signal. If you
+change `fonts.body` or `baselineIntoBlock`, re-measure and update this section.
+
+Older notes claimed these should all print about `-4`. They never did. Ignore
+that.
+
+---
+
+## Where things live
+
+Three separate things, three separate places. If you find yourself opening a
+component to change a sentence or a colour, the split has been violated.
+
+| You want to change | Go to |
+|---|---|
+| Any word on the page | `src/content/<section>.js` |
+| How a section looks | `src/styles/components/<section>.css` |
+| A colour, font or metric | `src/theme.js` |
+
+- **Copy.** One file per section, plain string exports. Components hold no prose
+  at all -- including every state string for the live-data cards
+  (`unconfigured`, `error`, `empty`, `idle`, `loading`) in `personal.js`.
+- **Styles.** Plain global CSS, prefixed class names, one file per component,
+  stitched by `src/styles/index.css` in a fixed order (base, then type, then
+  components). Not CSS modules.
+- **Tokens.** `src/theme.js` is the only file where a colour or a metric is
+  written. `src/hooks/useTheme.jsx` injects them as custom properties on
+  `<html>`. The values in `base.css` are fallbacks for the moment before JS
+  runs -- do not treat them as the source.
+
+Content files use a small inline markup parsed by `src/components/Rich.jsx`:
+`**bold**`, `{blue|term}`, `{red|the point}`. `parseRich` returns an array rather
+than a fragment so `AnimatedText` can still split it into per-word spans.
+
+Identity and handles are in `src/config.js`.
+
+---
+
+## House rules
+
+- **No emoji, and no Unicode dingbats either.** A `✓` bullet was rejected on the
+  same grounds. Use inline SVG, or a CSS mask so the mark takes its colour from
+  the palette -- see `--tick-mask` and `--clip-mask` in `base.css`.
+- **No em-dashes in rendered text.** Use `--` or nothing.
+- **No Tailwind. No CSS modules.**
+- **Never a bare `<img>`.** Use `src/components/Snapshot.jsx`, which keeps the
+  frame on the 36px grid and removes itself if the file is missing. Every image
+  on this site is optional and additive; none is configured by default.
+- **Red and blue pen mean something.** Blue is the second pen; red is the
+  correction pen and always carries meaning -- "published", "patent filed",
+  "this is the point". Never decorative.
+- **No section numbering.** The sections are not a sequence. They carry a signal
+  glyph instead (`src/components/SignalGlyph.jsx`).
+- **Live data stays honest.** A card with no data says why and links to the real
+  profile. It never shows a number it did not fetch.
+- **Nothing readable may depend on an animation completing.** Every reveal has a
+  fallback timer (`useScrollReveal` 4s, `useWriteIn` 2.5s, `AnimatedText` 4s),
+  and every rAF loop checks `prefers-reduced-motion` in JS as well as CSS. This
+  has already caused a text-disappears bug once.
+
+---
+
+## Accessibility invariants
+
+Established 2026-07-30; do not regress them.
+
+- `<main id="content">` is the page wrapper, and the skip link is the first
+  focusable element in the document.
+- Sections are named via `aria-labelledby` pointing at their `h2`, which
+  `Section.jsx` gives an `id` of `<section-id>-title`.
+- **`AnimatedText` must emit inter-word gaps as bare text nodes.** They were
+  once `<span aria-hidden="true">`, which left the word spans with nothing
+  between them and made screen readers read each heading as one run-on word.
+- **No rendered text below 12px** (`.75rem` at a 16px root). The only exception
+  is `.nav-aa`, the "Aa" glyph inside the writing-mode toggle, which is
+  `aria-hidden` and functions as an icon.
+- Interactive targets are at least 24px in both dimensions.
+- The nav's scroll offset lives in exactly one place: `scroll-margin-top` on
+  `section[id]` in `base.css`. `Nav.jsx` calls a bare `el.scrollIntoView()` --
+  no offset maths, and no `behavior` argument, so it defers to the CSS
+  `scroll-behavior` that is already gated on `prefers-reduced-motion`.
+- The Places canvas is `aria-hidden` decoration. The button list under it is the
+  real control, and must stay.
+
+### The nav does not fit
+
+At a 12px label the nine nav links, the logo and the two toggles need about
+107px more than an 88px margin either side leaves on a 900px sheet. Resolved by
+halving the **right** padding above 1001px only. The left edge is the page's
+spine -- the logo, the rules, the dividers and every heading resolve from it --
+so it never moves. Current slack is 44px; if you add a nav item or lengthen a
+label, re-measure.
+
+---
+
+## Live data
+
+Four cards in Off Hours. Three cannot work from a static origin.
+
+```
+GET {base}/leetcode?user=<handle>   -> { easy, medium, hard, total }
+GET {base}/anilist?user=<handle>    -> { entries: [{ title, progress, episodes }] }
+GET {base}/spotify/now-playing      -> { playing, title, artist, progressMs, durationMs }
+```
+
+Set `VITE_PROXY_BASE` in `.env`, no trailing slash.
+
+- **LeetCode** -- `leetcode.com/graphql` sends no CORS headers, so a browser call
+  fails on every load regardless of the handle. Proxy only.
+- **Spotify** -- needs a refresh-token exchange that cannot live in public client
+  code. Proxy only. Polls every 30s, and only while the tab is visible.
+- **AniList** -- allows browser requests, so it calls directly and uses the proxy
+  only if one is configured.
+- **GitHub** -- fine as-is via the jogruber contributions API. Needs no proxy,
+  and so has no `unconfigured` state.
+
+**With no proxy configured, LeetCode and Spotify report `unconfigured` and
+explain themselves. That is the designed state, not a breakage.**
+
+---
+
+## Handwriting font
+
+`src/assets/handwriting/name.svg` is Shashwat's actual hand, replayed stroke by
+stroke by `HandwrittenName.jsx`. The body handwriting font is currently Caveat.
+To swap in a real one: drop `shashwat.woff2` into `public/fonts/`, uncomment the
+`@font-face` block at the top of `base.css`, set `fonts.hand` in `theme.js`, then
+**re-measure `grid.baselineIntoBlock`** with check 2 above.

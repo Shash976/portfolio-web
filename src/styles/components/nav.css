@@ -1,0 +1,156 @@
+/* Navigation bar and mobile drawer
+   Edit this file to change how navigation bar and mobile drawer looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.nav {
+  position: sticky; top: 0;
+  height: calc(var(--line-unit) * 2);
+  background: var(--nav-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1.5px dashed var(--bd);   /* inside the fixed height, costs nothing */
+  z-index: 1000;
+  display: flex; align-items: center;
+  transition: background .35s, border-color .35s;
+}
+.nav-container {
+  width: 100%;
+  padding: 0 var(--page-x);
+  display: flex; align-items: center; gap: .6rem;
+}
+/* Only where the horizontal links are shown. At a 12px label the nine of them
+   need 107px more than an 88px margin either side leaves on a 900px sheet.
+   The left edge is the page's spine -- the logo, the rules, the dividers and
+   every heading resolve from it -- so it does not move. Nothing aligns to the
+   right edge (prose stops at --measure, well short of it), so that is the side
+   that gives. */
+@media (min-width: 1001px) {
+  .nav-container { padding-right: calc(var(--page-x) / 2); }
+}
+.nav-logo { font-family: var(--font-mono); font-size: 1.05rem; font-weight: 500; flex-shrink: 0; }
+.nav-logo-link { color: var(--ink); text-decoration: none; display: flex; align-items: center; }
+.nav-cursor-dot { color: var(--red-pen); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-cursor-dot { animation: blink 1s step-end infinite; }
+}
+@keyframes blink { 50% { opacity: 0; } }
+
+.nav-links {
+  display: flex; list-style: none; gap: .4rem;
+  margin: 0 auto 0 0; padding: 0;
+}
+/* inline-block + line-height 1 so the padding builds a real 28px hit area
+   rather than an inline box sized by font metrics alone. The nav is a
+   fixed-height flex row centred on its cross axis, so growing a link cannot
+   change the height of anything on the page. */
+.nav-link {
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--ink-2); text-decoration: none; white-space: nowrap;
+  position: relative; display: inline-block;
+  line-height: 1; padding: .5rem 0; transition: color .2s;
+}
+.nav-link:hover, .nav-link-active { color: var(--ink); }
+.nav-link-active::after {
+  content: '';
+  position: absolute; bottom: 6px; left: 0; right: 0;
+  height: 1.5px; background: var(--red-pen);
+  border-radius: 1px; transform: rotate(-.6deg);
+}
+
+.nav-right { display: flex; align-items: center; gap: .4rem; margin-left: auto; flex-shrink: 0; }
+
+/* The two toggles do different jobs, so they carry different marks -- "abc / Aa"
+   for the lettering, pen / pencil for the paper. Both used to be a pen in a
+   pill, which made them impossible to tell apart. The label appears on hover and
+   on keyboard focus, and is positioned so it costs the nav no width. */
+.nav-toggle {
+  position: relative;
+  background: none; border: none; cursor: pointer;
+  padding: 2px; display: flex; align-items: center;
+  border-radius: 20px;
+}
+.nav-toggle-tip {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .08em; text-transform: uppercase;
+  color: var(--pencil); background: var(--nav-bg);
+  padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .15s;
+}
+.nav-toggle:hover .nav-toggle-tip,
+.nav-toggle:focus-visible .nav-toggle-tip { opacity: 1; }
+
+.nav-toggle-track {
+  display: flex; gap: .3rem; align-items: center;
+  background: var(--paper-2); padding: 3px 6px;
+  border: 1px solid var(--bd); border-radius: 20px;
+  transition: background .3s, border-color .3s;
+}
+.nav-toggle:hover .nav-toggle-track { border-color: var(--ink-3); }
+.nav-icon { width: 16px; height: 16px; opacity: .3; transition: opacity .2s, transform .2s; color: var(--ink); }
+.nav-icon-active { opacity: 1; transform: scale(1.1); }
+
+.nav-script, .nav-aa {
+  color: var(--ink); opacity: .3;
+  text-align: center; line-height: 16px;
+  transition: opacity .2s;
+  user-select: none;
+}
+.nav-script { font-family: var(--font-hand); font-size: .95rem; font-weight: 700; min-width: 20px; }
+.nav-aa { font-family: var(--font-mono); font-size: .62rem; font-weight: 600; letter-spacing: -.02em; min-width: 16px; }
+.nav-mark-active { opacity: 1; }
+
+/* Hamburger */
+.nav-hamburger {
+  display: none;
+  flex-direction: column; justify-content: center; gap: 5px;
+  background: none; border: none; cursor: pointer;
+  padding: 4px; width: 28px; height: 28px;
+}
+.nav-bar {
+  display: block; width: 100%; height: 1.5px;
+  background: var(--ink); border-radius: 1px;
+  transition: transform .22s ease, opacity .22s ease;
+  transform-origin: center;
+}
+.nav-hamburger-open .nav-bar:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-hamburger-open .nav-bar:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger-open .nav-bar:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* Mobile drawer */
+.nav-drawer {
+  position: fixed;
+  top: calc(var(--line-unit) * 2); left: 0; right: 0; bottom: 0;
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  z-index: 999;
+  display: flex; flex-direction: column;
+  padding: var(--line-unit) var(--page-x);
+  transform: translateY(-100%); opacity: 0;
+  visibility: hidden;   /* removes the closed drawer from the tab order */
+  transition: transform .28s cubic-bezier(.4,0,.2,1), opacity .28s ease, visibility .28s;
+}
+.nav-drawer-open { transform: translateY(0); opacity: 1; visibility: visible; }
+.nav-drawer-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.nav-drawer-link {
+  font-family: var(--font-hand); font-size: 2rem; font-weight: 600;
+  color: var(--ink-2); text-decoration: none;
+  line-height: calc(var(--line-unit) * 1.5); transition: color .15s; display: block;
+}
+.nav-drawer-link:hover { color: var(--ink); }
+.nav-drawer-link:active { color: var(--red-pen); }
+.nav-drawer-active { color: var(--red-pen); }
+
+/* Raised from 860px: at a 12px label the nine links plus the logo and the two
+   toggles no longer fit across the sheet much below this. */
+@media (max-width: 1000px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}

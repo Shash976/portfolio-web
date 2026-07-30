@@ -1,0 +1,14 @@
+node_modules/
+dist/
+
+# VITE_PROXY_BASE lives here. See CLAUDE.md.
+.env
+.env.local
+.env.*.local
+
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+.vercel

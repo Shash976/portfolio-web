@@ -1,0 +1,30 @@
+/* Page shell: dividers and section spacing
+   Edit this file to change how page shell: dividers and section spacing looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.app-page { position: relative; z-index: 1; transition: visibility 0s; }
+
+/* A squiggle drawn to close a section. Exactly one line-unit tall so it costs
+   the grid nothing. */
+.app-divider {
+  border: none;
+  height: var(--line-unit);
+  width: 140px;
+  margin: 0 0 0 var(--page-x);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3 Q3 1 6 3 Q9 5 12 3' fill='none' stroke='rgba(28,25,23,.28)' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 12px 6px;
+  background-repeat: repeat-x;
+  background-position: 0 center;
+}
+[data-theme='dark'] .app-divider {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6'%3E%3Cpath d='M0 3 Q3 1 6 3 Q9 5 12 3' fill='none' stroke='rgba(234,228,212,.26)' stroke-width='1'/%3E%3C/svg%3E");
+}
+
+/* Space between a section heading and its body, in whole line-units. */
+.section-body { margin-top: var(--line-unit); }

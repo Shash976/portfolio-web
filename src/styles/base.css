@@ -1,0 +1,294 @@
+/* Base layer: tokens, reset, the sheet, the grid, focus, motion.
+   Change colours, fonts and metrics in src/theme.js -- not here. The values
+   below are only fallbacks for the moment before JS runs.
+*/
+
+/* ─── HANDWRITING FONT ────────────────────────────────────────────────────────
+   When your font is ready:
+   1. Place shashwat.woff2 in public/fonts/
+   2. Uncomment the block below
+   3. Set fonts.hand = "'ShashwatHandwriting', cursive" in src/theme.js
+   4. Re-measure grid.baselineIntoBlock in src/theme.js (see CLAUDE.md)
+
+@font-face {
+  font-family: 'ShashwatHandwriting';
+  src: url('/fonts/shashwat.woff2') format('woff2');
+  font-display: swap;
+}
+─────────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  --font-hand:   'Caveat', cursive;
+  --font-body:   Georgia, 'Times New Roman', serif;
+  --font-mono:   'JetBrains Mono', monospace;
+
+  --line-unit:   36px;
+  --line-offset: 28px;   /* baselineIntoBlock + baselineLift, from theme.js */
+  --page-w:      900px;
+  --page-x-lg:   88px;
+  --margin-x-lg: 56px;
+  --page-x-sm:   44px;
+  --margin-x-sm: 22px;
+
+  /* Resolved here, never injected from JS -- an inline style on <html> would
+     outrank the small-screen override at the bottom of this file. */
+  --page-x:      var(--page-x-lg);
+  --margin-x:    var(--margin-x-lg);
+
+  /* Reading measure. Rules run the full sheet; text stops short of the edge,
+     the way writing in a real notebook does. */
+  --measure:     34rem;
+
+  --desk:        #EFEBE0;
+  --paper:       #FDFCF8;
+  --paper-2:     #F6F3EB;
+  --paper-3:     #EDE9DF;
+  --ink:         #1C1917;
+  --ink-2:       #5C5750;
+  --ink-3:       #756757;
+  --rule:        rgba(30, 80, 180, 0.11);
+  --margin-ln:   rgba(180, 60, 40, 0.34);
+  --red-pen:     #B8431A;
+  --blue-pen:    #2B4B9E;
+  --pencil:      #6E6154;
+  --bd:          rgba(28, 25, 23, 0.16);
+  --nav-bg:      rgba(253, 252, 248, 0.93);
+  --highlighter: rgba(253, 224, 71, 0.55);
+  --land:        rgba(28, 25, 23, 0.055);
+  --coast:       rgba(28, 25, 23, 0.38);
+
+  /* A hand-drawn tick, masked so it takes its colour from the palette. */
+  --tick-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2 8.4 C3.4 9.4 4.6 10.9 5.6 12.6 C7.6 8 10.2 4.6 14.2 2.2' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* A photo corner, drawn the same way. Marks a heading that has a print
+     tucked behind it on screens too narrow for the desk. */
+  --clip-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M2.4 4.6 h11.2 v8.4 h-11.2 z M5.2 4.6 l2-2.2 h3 l1.8 2.2' fill='none' stroke='%23000' stroke-width='1.4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='9' r='2.4' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E");
+}
+
+/* ─── RESET ──────────────────────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* The nav is sticky and two units tall, so a section scrolled to the top of the
+   viewport would sit underneath it. Declared once here rather than as an offset
+   inside the nav's click handler, so a pasted #hash and a back/forward restore
+   land exactly where a click does. scroll-margin affects scroll anchoring only
+   and never enters layout, so it cannot touch the ruling. */
+section[id] { scroll-margin-top: calc(var(--line-unit) * 2); }
+
+/* ─── SELECTION (highlighter marker effect) ──────────────────────────────── */
+::selection      { background-color: var(--highlighter); color: inherit; }
+::-moz-selection { background-color: var(--highlighter); color: inherit; }
+
+/* ─── FOCUS ──────────────────────────────────────────────────────────────────
+   One ring for every interactive element, drawn in red pen like a correction
+   circled around the thing it refers to.
+   ─────────────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--red-pen);
+  outline-offset: 3px;
+  border-radius: 3px;
+  /* A ring of paper between the outline and whatever it landed on. Red pen on
+     the red margin rule, or around a red chip, otherwise disappears into it.
+     Both outline and box-shadow sit outside the box model, so this costs the
+     ruled grid nothing. */
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
+/* ─── BODY / DESK ────────────────────────────────────────────────────────────
+   The viewport is the desk. The ruled sheet sits on it.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* The inherited text colour is declared on <html>, the same element useTheme
+   writes the palette custom properties onto, rather than a step further down on
+   body. Same rendered result, one less hop between where --ink is set and where
+   it is read. Every text element on the page also declares its own colour, so
+   this is the safety net for anything added without one. */
+html { color: var(--ink); }
+
+body {
+  background: var(--desk);
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: var(--line-unit);
+  overflow-x: hidden;
+  transition: background .35s, color .35s;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' fill='none' stroke='%231C1917' stroke-width='1.5'/%3E%3C/svg%3E") 2 18, auto;
+}
+[data-theme='dark'] body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath d='M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' fill='none' stroke='%23EAE4D4' stroke-width='1.5'/%3E%3C/svg%3E") 2 18, auto;
+}
+
+/* ─── PAPER GRAIN ────────────────────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9999;
+  pointer-events: none;
+  opacity: .028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='250' height='250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='250' height='250' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px;
+}
+/* Over a dark sheet, animated grain reads as video static rather than paper.
+   Keep it still and faint. */
+[data-theme='dark'] body::before { opacity: .032; }
+
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: grain .18s steps(1) infinite; }
+  [data-theme='dark'] body::before { animation: none; }
+}
+@keyframes grain {
+  0%  { background-position:  0%  0%; }
+  20% { background-position: 44% 76%; }
+  40% { background-position: 82% 19%; }
+  60% { background-position: 28% 61%; }
+  80% { background-position: 67% 38%; }
+}
+
+/* ─── THE SHEET ──────────────────────────────────────────────────────────────
+   A physical page centred on the desk. The ruling and the red margin belong to
+   the sheet, so the rules, the margin, the nav and the text share one left edge
+   at every viewport width.
+
+   Rules scroll WITH the content — they are on the paper, not on the screen.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* The desk the sheet is laid on.
+   body has overflow-x: hidden, which makes it a scroll container -- anything
+   absolutely positioned past the edge of the sheet would be clipped away. This
+   wrapper is full-width and the positioning context for the margin layer, so
+   the prints sit beside the sheet without ever overflowing the body. */
+.desk-frame { position: relative; width: 100%; }
+
+.notebookPage {
+  position: relative;
+  width: 100%;
+  max-width: var(--page-w);
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: var(--paper);
+  background-image:
+    var(--margin-img),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent calc(var(--line-unit) - 1px),
+      var(--rule) calc(var(--line-unit) - 1px),
+      var(--rule) var(--line-unit)
+    );
+  background-repeat: repeat-y, repeat;
+  background-position: var(--margin-x) 0, 0 var(--line-offset);
+  background-attachment: scroll;
+  box-shadow: 0 0 0 1px var(--bd), 0 2px 24px rgba(28, 25, 23, .06);
+  transition: background-color .35s;
+}
+[data-theme='dark'] .notebookPage {
+  box-shadow: 0 0 0 1px var(--bd), 0 2px 24px rgba(0, 0, 0, .5);
+}
+
+/* ─── LAYOUT ─────────────────────────────────────────────────────────────────
+   Every vertical value is a whole multiple of --line-unit. Nothing may
+   introduce a fractional or off-grid height.
+   ─────────────────────────────────────────────────────────────────────────── */
+.wrap {
+  padding: calc(var(--line-unit) * 2) var(--page-x) calc(var(--line-unit) * 2) var(--page-x);
+}
+
+/* Prose stops short of the sheet edge; the ruling carries on past it. */
+.measure { max-width: var(--measure); }
+
+/* Text column with an optional image beside it. When the item has no image the
+   aside renders nothing and the text simply takes the full width. */
+.with-aside { display: flex; gap: 1.5rem; align-items: flex-start; }
+.with-aside-main { flex: 1 1 auto; min-width: 0; }
+
+@media (max-width: 860px) {
+  .with-aside { flex-direction: column; gap: 0; }
+}
+
+/* Readable by a screen reader, invisible on the page. Absolutely positioned so
+   it contributes no height -- an off-screen span that still took up a line would
+   push everything below it off the ruling. */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A row of chips or tags is a whole number of line-units tall: no row-gap. */
+.unit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 .6rem;
+  line-height: var(--line-unit);
+}
+
+/* ─── WRITE-IN ANIMATION ─────────────────────────────────────────────────────
+   A transition, not a keyframe animation. The revealed state is a declared
+   value rather than something `animation-fill-mode` has to hold onto, so the
+   text cannot be left permanently clipped if the animation does not run. A
+   clipped element that depends on an animation completing is a
+   text-disappears bug waiting to happen, and it has already happened here.
+   ─────────────────────────────────────────────────────────────────────────── */
+.writeIn {
+  display: inline-block;
+  position: relative;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--write-dur, 1.1s) cubic-bezier(.38, 0, .22, 1);
+}
+.writeIn.visible { clip-path: inset(0 -2% 0 0); }
+.writeIn.visible::after {
+  content: '';
+  position: absolute;
+  top: 10%; bottom: 8%; width: 2px;
+  background: var(--ink);
+  border-radius: 1px;
+  opacity: .3;
+  animation: penNib var(--write-dur, 1.1s) cubic-bezier(.38, 0, .22, 1) forwards;
+  pointer-events: none;
+}
+@keyframes penNib {
+  from { left:   0%; opacity: .3; }
+  to   { left: 101%; opacity: 0;  }
+}
+
+/* ─── SCROLL REVEAL ──────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── SMALL SCREENS ──────────────────────────────────────────────────────────
+   The sheet fills the viewport and the margin rule moves in with it, so it
+   stays a margin instead of striking through the copy.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 680px) {
+  :root {
+    --page-x:   var(--page-x-sm);
+    --margin-x: var(--margin-x-sm);
+  }
+  .notebookPage { box-shadow: none; }
+  .wrap { padding: calc(var(--line-unit) * 1) var(--page-x); }
+}
+
+/* ─── REDUCED MOTION ─────────────────────────────────────────────────────────
+   Everything that moves on its own stops. Nothing that moves is load-bearing,
+   so all content must still be fully present and readable.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .writeIn { clip-path: none; }
+  .writeIn.visible::after { display: none; }
+  .reveal { opacity: 1; transform: none; }
+}

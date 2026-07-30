@@ -1,0 +1,28 @@
+/* Skill groups
+   Edit this file to change how skill groups looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/skills.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--line-unit) 2rem; }
+.skills-card { display: flex; flex-direction: column; }
+.skills-card-header { position: relative; height: var(--line-unit); line-height: var(--line-unit); margin-bottom: calc(var(--line-unit) * .5); }
+.skills-card-header::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  border-bottom: 1.5px dashed var(--bd);
+}
+.skills-group-label {
+  font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700;
+  line-height: var(--line-unit); color: var(--ink); margin: 0; display: table;
+}
+/* Skills chips stay monochrome. Red and blue mean "patent filed" and
+   "published" elsewhere on this page; spending them on decoration here would
+   empty them of meaning. */
+.skills-pills { margin-bottom: calc(var(--line-unit) * .5); }
+
+@media (max-width: 600px) { .skills-grid { grid-template-columns: 1fr; } }

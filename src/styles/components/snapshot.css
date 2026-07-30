@@ -1,0 +1,70 @@
+/* Snapshot: a print taped onto the page.
+   Used by any item that has an `image` in its content file. See
+   src/components/Snapshot.jsx for the shape and CLAUDE.md for how to add one.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit. The frame height is set in line units from JS
+   (--snap-units) and the caption occupies exactly one more, so the block is
+   always a whole number of rules tall.
+*/
+
+.snap {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--snap-w, 232px);
+  transform: rotate(var(--snap-tilt, -1.1deg));
+  transition: transform .3s ease;
+}
+.snap:hover { transform: rotate(calc(var(--snap-tilt, -1.1deg) * -0.35)) translateY(-2px); }
+
+/* A photographic print is a physical object lying on the paper, so unlike the
+   panels around it, it is allowed to be opaque. */
+.snap-frame {
+  position: relative;
+  height: calc(var(--line-unit) * var(--snap-units, 5));
+  overflow: hidden;
+  background: var(--paper-3);
+  box-shadow: 0 0 0 1px var(--bd), 0 3px 12px rgba(28, 25, 23, .07);
+  border-radius: 2px;
+}
+[data-theme='dark'] .snap-frame { box-shadow: 0 0 0 1px var(--bd), 0 3px 12px rgba(0, 0, 0, .45); }
+
+.snap-img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+
+/* Tape across the top corner, the same roll used on the project cards. */
+.snap-tape {
+  position: absolute; z-index: 1;
+  top: -11px; left: 50%;
+  transform: translateX(-50%) rotate(-2.5deg);
+  width: 76px; height: 20px;
+  background: rgba(214, 205, 180, .55);
+  border-left: 1px dashed rgba(28, 25, 23, .08);
+  border-right: 1px dashed rgba(28, 25, 23, .08);
+}
+[data-theme='dark'] .snap-tape {
+  background: rgba(120, 110, 88, .34);
+  border-left-color: rgba(234, 228, 212, .08);
+  border-right-color: rgba(234, 228, 212, .08);
+}
+
+/* Exactly one line-unit, so a captioned print is still a whole number of rules. */
+.snap-caption {
+  font-family: var(--font-hand);
+  font-size: .98rem;
+  line-height: var(--line-unit);
+  height: var(--line-unit);
+  color: var(--pencil);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 860px) {
+  /* Below the text rather than beside it, and never taller than it needs to be. */
+  .snap { width: 100%; max-width: 320px; margin-top: var(--line-unit); }
+}

@@ -1,0 +1,42 @@
+/* Loading screen
+   Edit this file to change how loading screen looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.loader {
+  position: fixed; inset: 0; z-index: 10000;
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: var(--line-unit);
+  transition: opacity .45s ease, visibility .45s;
+}
+/* Six line-units tall, which is the largest the name goes anywhere on the site.
+   The loader is a fixed overlay, outside the flow, so this height owes the ruled
+   grid nothing -- the hero's copy of the name is the one that has to behave. */
+.loader-name { height: calc(var(--line-unit) * 6); max-width: min(540px, calc(100vw - 48px)); }
+@media (max-width: 680px) {
+  .loader-name { height: calc(var(--line-unit) * 4); }
+}
+.loader-sub {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--pencil);
+  opacity: .7;
+}
+.loader-skip {
+  position: absolute; left: 50%; bottom: calc(var(--line-unit) * 2);
+  transform: translateX(-50%);
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .1em; text-transform: uppercase;
+  color: var(--pencil); background: none; border: none;
+  cursor: pointer; padding: .4rem .8rem;
+}
+.loader-skip:hover { color: var(--ink); }

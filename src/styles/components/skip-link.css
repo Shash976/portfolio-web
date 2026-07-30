@@ -1,0 +1,40 @@
+/* Skip link
+   Edit this file to change how the skip link looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+/* Fixed in both states, so it never enters the flow and can never push the
+   ruling out of register -- the same reason .visually-hidden is positioned
+   rather than hidden with `display`. Off-screen instead of `display: none`
+   because a display-none element cannot take focus. */
+.skip-link {
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 10001;
+  transform: translateY(-120%);
+
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  line-height: var(--line-unit);
+  height: var(--line-unit);
+  padding: 0 1rem;
+
+  color: var(--paper);
+  background: var(--ink);
+  text-decoration: none;
+  border-radius: 0 0 3px 0;
+  transition: transform .15s ease;
+}
+/* :focus, not just :focus-visible. A skip link is only ever reached by keyboard
+   in the first place, and :focus-visible is not set by a programmatic .focus()
+   -- which would leave the link taking focus while still parked off-screen. */
+.skip-link:focus {
+  transform: translateY(0);
+}

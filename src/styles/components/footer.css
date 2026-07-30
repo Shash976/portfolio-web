@@ -1,0 +1,22 @@
+/* Footer
+   Edit this file to change how footer looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.footer {
+  position: relative;
+  padding: var(--line-unit) var(--page-x) calc(var(--line-unit) * 2);
+}
+.footer::before {
+  content: '';
+  position: absolute; left: var(--page-x); right: var(--page-x); top: 0;
+  border-top: 1px dashed var(--bd);
+}
+.footer-container { display: flex; flex-direction: column; }
+.footer-text { font-family: var(--font-hand); font-size: 1.05rem; color: var(--ink-2); margin: 0; line-height: var(--line-unit); }
+.footer-meta { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--pencil); margin: 0; line-height: var(--line-unit); }

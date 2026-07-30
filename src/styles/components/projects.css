@@ -1,0 +1,46 @@
+/* Project cards
+   Edit this file to change how project cards looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/projects.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.proj-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: var(--line-unit) 1.5rem;
+}
+.proj-card {
+  position: relative;
+  padding: var(--line-unit) 1.25rem;
+  box-shadow: 0 0 0 1px var(--bd);
+  border-radius: 2px;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.proj-card:hover { transform: translateY(-3px) rotate(.4deg); box-shadow: 0 0 0 1px var(--ink-3), 0 6px 16px rgba(28,25,23,.06); }
+.proj-tape {
+  position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+  width: 88px; height: 22px;
+  background: rgba(214, 205, 180, .5);
+  border-left: 1px dashed rgba(28,25,23,.08); border-right: 1px dashed rgba(28,25,23,.08);
+}
+[data-theme='dark'] .proj-tape { background: rgba(120, 110, 88, .3); border-left-color: rgba(234,228,212,.08); border-right-color: rgba(234,228,212,.08); }
+.proj-card-header { display: flex; justify-content: flex-end; line-height: var(--line-unit); }
+.proj-badge {
+  font-family: var(--font-mono); font-size: .75rem; color: var(--red-pen);
+  text-transform: uppercase; letter-spacing: .05em; white-space: nowrap;
+}
+.proj-title { font-family: var(--font-hand); font-size: 1.32rem; font-weight: 700; line-height: var(--line-unit); color: var(--ink); margin: 0; }
+.proj-tech { font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); text-transform: lowercase; line-height: var(--line-unit); }
+.proj-desc { font-family: var(--font-body); font-size: 1rem; line-height: var(--line-unit); color: var(--ink-2); margin: 0; }
+
+@media (max-width: 768px) {
+  .proj-grid { grid-template-columns: 1fr; }
+}
+
+/* A print inside a card sits full-width above the title. The Snapshot block is
+   already a whole number of rules tall (frame + caption), so it needs no margin
+   of its own -- half a unit here would drag every section below off the grid. */
+.proj-snap .snap { width: 100%; max-width: none; margin-top: 0; }

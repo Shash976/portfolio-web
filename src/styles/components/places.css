@@ -1,0 +1,83 @@
+/* Places map
+   Edit this file to change how places map looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/places.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.map-container { display: flex; flex-direction: column; }
+.map-intro { font-family: var(--font-body); font-size: 1.05rem; line-height: var(--line-unit); color: var(--ink); margin-bottom: var(--line-unit); max-width: var(--measure); }
+/* Below 700px the map scrolls sideways rather than shrinking. Scaling it down
+   would take the pin labels -- drawn at 10px in canvas space -- to about 5px.
+   A horizontal scroll container adds no block height, so the frame stays
+   exactly 8 line-units tall at every width. The scrollbar is hidden because it
+   would eat into those 8 units; the pin buttons underneath are the real
+   control, and the canvas itself is aria-hidden decoration. */
+.map-wrapper {
+  width: 100%; max-width: 700px;
+  height: calc(var(--line-unit) * 8);
+  box-shadow: 0 0 0 1px var(--bd); border-radius: 3px;
+  overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  display: flex; align-items: center;
+}
+.map-wrapper::-webkit-scrollbar { display: none; }
+.map-canvas { display: block; width: 700px; height: 288px; flex: 0 0 auto; }
+
+/* Only when there is something off the edge: tells the eye the frame continues
+   rather than that the drawing simply stops. */
+@media (max-width: 760px) {
+  .map-wrapper {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent 100%);
+            mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent 100%);
+  }
+}
+/* Exactly one line-unit when it shows, and removed from the flow entirely when
+   the map fits -- either way the section stays a whole number of rules tall. */
+.map-scroll-hint {
+  display: none;
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .04em; color: var(--pencil);
+  height: var(--line-unit); line-height: var(--line-unit); margin: 0;
+}
+@media (max-width: 760px) { .map-scroll-hint { display: block; } }
+
+.map-pins { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin-top: calc(var(--line-unit) * .5); }
+.map-pin-btn {
+  font-family: var(--font-hand); font-size: 1.08rem;
+  line-height: var(--line-unit);
+  background: none; border: none; cursor: pointer;
+  color: var(--ink-2); padding: 0 .3rem; position: relative;
+}
+.map-pin-btn:hover, .map-pin-active { color: var(--ink); }
+.map-pin-btn:active { color: var(--red-pen); }
+.map-pin-active::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 6px;
+  height: 1.5px; background: var(--red-pen); border-radius: 1px;
+}
+.map-info-card {
+  max-width: 540px;
+  min-height: calc(var(--line-unit) * 2);
+  box-shadow: 0 0 0 1px var(--bd);
+  padding: 0 1.25rem;
+  border-radius: 3px;
+  margin-top: calc(var(--line-unit) * .5);
+  transform: rotate(-.4deg);
+  transition: transform .2s, box-shadow .2s;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.map-card-active { transform: rotate(.4deg); box-shadow: 0 0 0 1px var(--ink-3); }
+.map-card-placeholder { font-family: var(--font-hand); font-size: 1.05rem; color: var(--pencil); margin: 0; line-height: var(--line-unit); }
+.map-card-header { display: flex; justify-content: space-between; align-items: baseline; line-height: var(--line-unit); }
+.map-place-name { font-family: var(--font-hand); font-size: 1.28rem; font-weight: 700; color: var(--ink); margin: 0; }
+.map-place-country { font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); text-transform: uppercase; letter-spacing: .05em; }
+.map-place-label { font-family: var(--font-hand); font-size: 1.05rem; color: var(--ink-2); margin: 0; line-height: var(--line-unit); }
+.map-red-pen  { color: var(--red-pen); font-weight: 600; }
+.map-blue-pen { color: var(--blue-pen); font-weight: 600; }
+.map-pencil   { color: var(--pencil); font-weight: 600; }
+
+@media (max-width: 600px) { .map-info-card { transform: none; } }

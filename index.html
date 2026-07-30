@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shashwat Goel</title>
+    <meta name="description" content="Shashwat Goel -- engineer working on biosensing, machine learning and the hardware in between. Research, built things, papers and patents, written out on ruled paper." />
+    <meta name="author" content="Shashwat Goel" />
+
+    <!-- The browser chrome follows the sheet rather than fighting it. -->
+    <meta name="theme-color" content="#FDFCF8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1A1712" media="(prefers-color-scheme: dark)" />
+
+    <!-- The 'sg' mark, drawn inline so the favicon needs no asset and no
+         request. No og:image: there is no such file, and pointing at one that
+         404s is worse than sending none. -->
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23FDFCF8'/%3E%3Ctext x='16' y='23' font-family='ui-monospace,monospace' font-size='17' font-weight='600' text-anchor='middle' fill='%231C1917'%3Esg%3C/text%3E%3C/svg%3E" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Shashwat Goel" />
+    <meta property="og:description" content="Engineer working on biosensing, machine learning and the hardware in between." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Shashwat Goel" />
+    <meta name="twitter:description" content="Engineer working on biosensing, machine learning and the hardware in between." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <!--
+      Inline init, before any stylesheet or bundle, for the two attributes CSS
+      selects on:
+
+      data-writing -- [data-writing='hand'] .atext-word { opacity: 0 } would
+      otherwise flash invisible text on first paint.
+
+      data-theme -- this used to be hardcoded to 'light' in the markup, so a
+      reader whose OS is set to dark got a white page for the length of one
+      render. The resolution order has to match initialTheme() in
+      src/hooks/useTheme.jsx: stored choice first, OS preference second.
+    -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+
+        var mode = localStorage.getItem('sg-writing-mode') || 'hand';
+        root.setAttribute('data-writing', mode);
+
+        var saved = localStorage.getItem('sg-theme');
+        var theme = (saved === 'light' || saved === 'dark')
+          ? saved
+          : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        root.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

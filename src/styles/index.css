@@ -1,0 +1,31 @@
+/* The only stylesheet main.jsx imports.
+   Each component owns one file under components/, so changing how a section
+   looks means opening exactly one place. Class names are global and prefixed
+   by component -- there is no CSS-module scoping to work around.
+
+   Order matters: base defines the tokens and the grid, type defines the shared
+   text vocabulary, and components layer on top. */
+
+@import './base.css';
+@import './type.css';
+
+@import './components/skip-link.css';
+@import './components/app.css';
+@import './components/handwritten-name.css';
+@import './components/loader.css';
+@import './components/nav.css';
+@import './components/snapshot.css';
+@import './components/marginalia.css';
+@import './components/animated-text.css';
+
+@import './components/hero.css';
+@import './components/about.css';
+@import './components/research.css';
+@import './components/experience.css';
+@import './components/projects.css';
+@import './components/publications.css';
+@import './components/skills.css';
+@import './components/personal.css';
+@import './components/places.css';
+@import './components/contact.css';
+@import './components/footer.css';

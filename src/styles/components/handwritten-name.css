@@ -1,0 +1,41 @@
+/* The handwritten name
+   Edit this file to change how the written name looks. Tokens (colour, font, the
+   36px grid) live in src/theme.js; the artwork is src/assets/handwriting/name.svg.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+
+   The caller sets the height, in whole line-units. This file only says what the
+   pen looks like. */
+
+.handName {
+  display: block;          /* an inline svg sits in a line box whose strut adds ~2px */
+  height: calc(var(--line-unit) * 4);
+  width: auto;
+  overflow: visible;       /* the nib rides the leading edge and can sit on the crop */
+  color: var(--ink);
+  --pen-width: 2.75px;
+}
+
+.handName-stroke {
+  fill: none;              /* the closed 'o' and the loops would flood otherwise */
+  stroke: currentColor;
+  stroke-width: var(--pen-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* One pen, one weight, whatever size the name is drawn at. */
+  vector-effect: non-scaling-stroke;
+}
+
+/* Red pen-nib at the point being written. JS moves it and fades it in; it must
+   rest invisible so a name that never animates does not show a stray dot. */
+.handName-nib {
+  fill: var(--red-pen);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .handName-nib { transition: opacity .12s linear; }
+}

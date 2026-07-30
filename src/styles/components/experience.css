@@ -1,0 +1,55 @@
+/* Experience cards
+   Edit this file to change how experience cards looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/experience.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.exp-card {
+  position: relative;
+  padding: var(--line-unit) calc(var(--line-unit) * .75);
+  box-shadow: 0 0 0 1px var(--bd);
+  border-radius: 3px;
+}
+.exp-card + .exp-card { margin-top: var(--line-unit); }
+.exp-header {
+  position: relative;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: var(--line-unit);
+}
+.exp-header::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: calc(var(--line-unit) * -.5);
+  border-bottom: 1.5px dashed var(--bd);
+}
+.exp-company { font-family: var(--font-hand); font-size: 1.5rem; font-weight: 700; line-height: var(--line-unit); color: var(--ink); margin: 0; }
+.exp-role    { font-family: var(--font-hand); font-size: 1.1rem; color: var(--red-pen); font-weight: 500; display: block; line-height: var(--line-unit); }
+.exp-date    { height: var(--line-unit); line-height: var(--line-unit); }
+.exp-date-pencil { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .05em; color: var(--pencil); text-transform: uppercase; white-space: nowrap; }
+.exp-summary { font-family: var(--font-body); font-size: 1rem; line-height: var(--line-unit); color: var(--ink); max-width: var(--measure); }
+.exp-list { list-style: none; padding: 0; margin: var(--line-unit) 0 0 0; }
+.exp-item {
+  font-family: var(--font-body); font-size: 1rem;
+  line-height: var(--line-unit); color: var(--ink-2);
+  position: relative; padding-left: 1.6rem;
+  max-width: var(--measure);
+}
+.exp-item + .exp-item { margin-top: var(--line-unit); }
+/* An inked tick, drawn from the same hand as the signal glyphs. Masked rather
+   than embedded so it takes its colour from the palette. */
+.exp-item::before {
+  content: '';
+  position: absolute; left: 0; top: 10px;
+  width: 16px; height: 16px;
+  background-color: var(--blue-pen);
+  -webkit-mask: var(--tick-mask) no-repeat center / contain;
+          mask: var(--tick-mask) no-repeat center / contain;
+}
+.exp-pills { margin-top: var(--line-unit); }
+
+@media (max-width: 600px) {
+  .exp-header { flex-direction: column; }
+}

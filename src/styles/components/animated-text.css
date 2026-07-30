@@ -1,0 +1,59 @@
+/* Word-by-word writing reveal
+   Edit this file to change how word-by-word writing reveal looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/site.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+/*
+ * Each word is wrapped in .atext-word. In handwriting mode words start at
+ * opacity 0 and are revealed by JS one-by-one on scroll, at a delay
+ * proportional to their cumulative char position. In readable mode all words
+ * are immediately visible via the override below.
+ *
+ * .atext-container deliberately does NOT set `display`. A class selector would
+ * beat the `h2 { display: inline-block }` element rule, and the heading's
+ * marker swipe would smear across the whole column instead of hugging the words.
+ */
+/* The gaps between words are plain text nodes, not elements -- see the note in
+   AnimatedText.jsx. Only the words themselves are wrapped. */
+.atext-word { display: inline; }
+
+/* ── handwriting mode: words hidden until JS reveals them ── */
+[data-writing='hand'] .atext-word { opacity: 0; }
+
+/* Brief "currently being written" state — red ink cursor on right edge */
+[data-writing='hand'] .atext-word.atext-writing {
+  opacity: 1;
+  border-right: 1.5px solid var(--red-pen);
+  animation: nibCursorFade var(--nib-dur, 0.15s) ease-out forwards;
+}
+@keyframes nibCursorFade {
+  0%   { border-right-color: var(--red-pen); }
+  100% { border-right-color: transparent; }
+}
+
+/* Fully written — permanently visible */
+[data-writing='hand'] .atext-word.atext-written { opacity: 1; }
+
+/* ── readable mode: all words visible, no animation ── */
+[data-writing='readable'] .atext-word { opacity: 1 !important; }
+
+/* ── ink-roughen filter on section headings (handwriting mode only) ── */
+[data-writing='hand'] h2.atext-container {
+  filter: url(#ink-roughen);
+  letter-spacing: -.01em;
+}
+
+/* ── accessibility: honour prefers-reduced-motion ── */
+@media (prefers-reduced-motion: reduce) {
+  [data-writing='hand'] .atext-word,
+  [data-writing='hand'] .atext-word.atext-writing {
+    opacity: 1 !important;
+    border-right: none !important;
+    animation: none !important;
+  }
+}

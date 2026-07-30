@@ -1,0 +1,46 @@
+/* About
+   Edit this file to change how about looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/about.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.about-container { display: flex; gap: 2.5rem; align-items: flex-start; }
+.about-content { flex: 1 1 auto; max-width: var(--measure); }
+.about-text {
+  font-family: var(--font-body); font-size: 1.05rem;
+  line-height: var(--line-unit); color: var(--ink);
+}
+.about-text + .about-text { margin-top: var(--line-unit); }
+
+/* An index card tucked into the page: the facts a reader scans for, pulled out
+   of the prose so they do not have to read for them. */
+.about-sidebar { flex: 0 0 auto; width: 256px; }
+.about-card {
+  position: relative;
+  padding: var(--line-unit) 1.1rem;
+  box-shadow: 0 0 0 1px var(--bd);
+  border-radius: 2px;
+  transform: rotate(.6deg);
+  transition: transform .3s ease;
+}
+.about-card:hover { transform: rotate(-.3deg); }
+.about-card-row {
+  height: var(--line-unit); line-height: var(--line-unit);
+  display: flex; gap: .6rem; align-items: center;
+}
+.about-card-key {
+  font-family: var(--font-mono); font-size: .75rem;
+  letter-spacing: .12em; text-transform: uppercase;
+  color: var(--pencil); flex: 0 0 5rem;
+  line-height: var(--line-unit); white-space: nowrap;
+}
+.about-card-val { font-family: var(--font-hand); font-size: 1rem; line-height: var(--line-unit); color: var(--ink); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .about-container { flex-direction: column; gap: var(--line-unit); }
+  .about-sidebar { width: 100%; max-width: 320px; }
+}

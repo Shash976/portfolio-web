@@ -1,0 +1,135 @@
+/* Off-hours cards
+   Edit this file to change how off-hours cards looks. Tokens (colour, font, the 36px
+   grid) live in src/theme.js; the copy lives in src/content/personal.js.
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.personal-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: calc(var(--line-unit) * 7);
+  gap: var(--line-unit) 1.5rem;
+}
+.personal-card {
+  padding: 0 1.25rem calc(var(--line-unit) * .5);
+  box-shadow: 0 0 0 1px var(--bd);
+  border-radius: 3px;
+  display: flex; flex-direction: column;
+}
+.personal-card-title {
+  position: relative;
+  font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700;
+  line-height: var(--line-unit); color: var(--ink);
+  margin: 0 0 calc(var(--line-unit) * .5) 0;
+}
+.personal-card-title::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  border-bottom: 1.5px dashed var(--bd);
+}
+.personal-container { display: flex; flex-direction: column; flex: 1; }
+.personal-feedback { font-family: var(--font-body); font-size: .95rem; color: var(--ink-2); line-height: var(--line-unit); }
+.personal-fallback-link {
+  font-family: var(--font-mono); font-size: .75rem; letter-spacing: .05em;
+  color: var(--blue-pen); height: var(--line-unit); line-height: var(--line-unit);
+  text-decoration: none; box-shadow: 0 -1px 0 currentColor inset;
+  align-self: flex-start;
+}
+.personal-fallback-link:hover { color: var(--ink); }
+.personal-caption { font-family: var(--font-hand); font-size: 1.1rem; line-height: var(--line-unit); color: var(--ink); }
+.personal-annotation { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .05em; color: var(--pencil); text-transform: uppercase; line-height: var(--line-unit); }
+
+/* Loading skeleton — ruled placeholder strokes, not a spinner. */
+.personal-skeleton { display: flex; flex-direction: column; }
+.personal-skeleton span {
+  height: 10px; margin: 13px 0; border-radius: 2px;
+  background: var(--bd);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .personal-skeleton span { animation: pulseFade 1.4s ease-in-out infinite; }
+  .personal-skeleton span:nth-child(2) { animation-delay: .15s; }
+  .personal-skeleton span:nth-child(3) { animation-delay: .3s; }
+}
+@keyframes pulseFade { 0%, 100% { opacity: .5 } 50% { opacity: 1 } }
+
+/* GitHub: 7 rows, one column per week — the shape a contribution graph is */
+.git-grid {
+  display: grid; grid-template-rows: repeat(7, 1fr);
+  grid-auto-flow: column; grid-auto-columns: 1fr;
+  gap: 3px; height: calc(var(--line-unit) * 3);
+}
+.git-cell { border-radius: 1px; box-shadow: 0 0 0 1px var(--bd); }
+.git-level-0 { background: transparent; }
+.git-level-1 { background: rgba(43, 75, 158, 0.22); }
+.git-level-2 { background: rgba(43, 75, 158, 0.45); }
+.git-level-3 { background: rgba(43, 75, 158, 0.72); }
+.git-level-4 { background: rgba(43, 75, 158, 0.95); }
+[data-theme='dark'] .git-level-1 { background: rgba(107, 143, 232, 0.25); }
+[data-theme='dark'] .git-level-2 { background: rgba(107, 143, 232, 0.5); }
+[data-theme='dark'] .git-level-3 { background: rgba(107, 143, 232, 0.75); }
+[data-theme='dark'] .git-level-4 { background: rgba(107, 143, 232, 0.98); }
+
+/* LeetCode */
+.lc-row { display: flex; justify-content: space-between; font-family: var(--font-hand); font-size: 1.15rem; line-height: var(--line-unit); color: var(--ink); }
+.lc-count { font-weight: 700; font-family: var(--font-mono); font-size: .9rem; }
+.lc-count-medium { color: var(--blue-pen); }
+.lc-count-hard   { color: var(--red-pen); }
+.lc-total { font-weight: 700; }
+.lc-total { position: relative; }
+.lc-total::before {
+  content: '';
+  position: absolute; left: 0; right: 0; top: 0;
+  border-top: 1px solid var(--bd);
+}
+
+/* AniList */
+.anime-item { position: relative; padding: 0 0 calc(var(--line-unit) * .5); }
+.anime-item::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: calc(var(--line-unit) * .25);
+  border-bottom: 1px dashed var(--bd);
+}
+.anime-item:last-child::after { display: none; }
+.anime-title { font-family: var(--font-hand); font-size: 1.12rem; font-weight: 600; color: var(--ink); margin: 0; line-height: var(--line-unit); }
+.anime-progress { font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); margin: 0; text-transform: uppercase; letter-spacing: .05em; line-height: calc(var(--line-unit) * .5); }
+
+/* Cassette player — a physical object sitting on the page, so it is allowed
+   its own surface. */
+.cassette {
+  background: var(--paper-3); border: 1.8px solid var(--ink);
+  border-radius: 6px; padding: 10px;
+  display: flex; flex-direction: column; align-items: center;
+  position: relative;
+  box-shadow: inset 0 0 10px rgba(28,25,23,.05);
+}
+/* The only rows on the page whose height is not a line-unit. They are safe to
+   grow because .personal-grid pins its rows at grid-auto-rows: 7 units -- the
+   cell height does not follow its content, so nothing here can reach the
+   ruling. margin trimmed to keep the cassette inside that cell. */
+.cassette-header { width: 100%; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); line-height: 1; margin-bottom: 2px; }
+.cassette-screw { font-weight: bold; }
+.cassette-type { border: 1px solid var(--bd); padding: 0 4px; border-radius: 2px; }
+.cassette-label {
+  background: var(--paper); border: 1.5px solid var(--ink-3);
+  width: 96%; text-align: center; padding: 4px; margin-bottom: 12px;
+  border-radius: 3px; transform: rotate(-.5deg);
+  min-height: 46px; display: flex; flex-direction: column; justify-content: center;
+}
+.cassette-song { font-family: var(--font-hand); font-size: 1.1rem; font-weight: 700; color: var(--red-pen); margin: 0; line-height: 1.2; }
+.cassette-artist { font-family: var(--font-hand); font-size: .85rem; color: var(--ink-2); margin: 0; line-height: 1.2; }
+.cassette-idle { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); margin: 0; }
+.cassette-spindles { display: flex; gap: 2.5rem; justify-content: center; width: 100%; margin-bottom: 10px; }
+.cassette-spindle { width: 28px; height: 28px; border-radius: 50%; background: var(--paper-2); border: 1.5px solid var(--ink); display: flex; align-items: center; justify-content: center; box-shadow: inset 0 2px 4px rgba(28,25,23,.1); }
+.cassette-gear { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); position: relative; }
+@media (prefers-reduced-motion: no-preference) {
+  .cassette-playing .cassette-gear { animation: spin 6s linear infinite; }
+}
+@keyframes spin { 100% { transform: rotate(360deg); } }
+.cassette-gear::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--paper-2); }
+.cassette-track { width: 90%; height: 3px; background: var(--bd); border-radius: 2px; overflow: hidden; margin-top: 4px; }
+.cassette-fill { height: 100%; background: var(--blue-pen); transition: width 1s linear; }
+
+@media (max-width: 768px) { .personal-grid { grid-template-columns: 1fr; } }
