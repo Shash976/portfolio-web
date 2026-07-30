@@ -4,12 +4,14 @@ import { ThemeProvider } from './hooks/useTheme'
 import { WritingModeProvider } from './hooks/useWritingMode'
 import App from './App'
 import './styles/index.css'
+import { Analytics } from '@vercel/analytics/react';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ThemeProvider>
       <WritingModeProvider>
         <App />
+        <Analytics />
       </WritingModeProvider>
     </ThemeProvider>
   </React.StrictMode>
