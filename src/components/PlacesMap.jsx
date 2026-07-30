@@ -104,7 +104,10 @@ export default function PlacesMap() {
       pins.forEach(place => {
         const { x, y } = project(place.lat, place.lon)
         const isSel = selected?.name === place.name
-        const color = place.type === 'home' ? palette.redPen : palette.bluePen
+        // Red and blue carry meaning on this page, so every pin that is not
+        // home and not where I live now has to be pencil.
+        const color = place.type === 'home' ? palette.redPen
+          : place.type === 'current' ? palette.bluePen : palette.pencil
 
         ctx.strokeStyle = color
         ctx.lineWidth = 1.2
