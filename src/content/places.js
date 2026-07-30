@@ -7,10 +7,16 @@ export const places = {
   eyebrow: 'where the work happened',
   title: 'Places',
   signal: 'ping',
-  intro: 'Three places this work has come out of so far.',
+  intro: 'Everywhere I have lived, worked or passed through so far.',
   emptyCard: 'Pick a place to read the note.',
-  // Shown only on screens too narrow to hold the whole map.
-  scrollHint: 'Drag the map sideways, or pick a place below.',
+  // One line-unit, at every width. A mark carrying a number is a cluster of
+  // places too close together to draw apart at this zoom; clicking it opens it.
+  scrollHint: 'Drag to move the map. Zoom in to open up the crowded places.',
+  controls: {
+    zoomIn:  'Zoom in',
+    zoomOut: 'Zoom out',
+    reset:   'Reset the map view',
+  },
   pins: [
     {"name": "Hyderabad", "country": "India", "lat": 17.38, "lon": 78.49, "type": "home", "label": "grew up here"},
     {"name": "West Lafayette", "country": "USA", "lat": 40.42, "lon": -86.92, "type": "current", "label": "Purdue, now"},
