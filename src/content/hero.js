@@ -2,7 +2,7 @@
 export const hero = {
   name: 'Shashwat Goel',
   subtitle: "CS @ Purdue University '29",
-  annotation: '[ West Lafayette, IN -- Hyderabad, India ]',
+  annotation: 'West Lafayette, IN',
   opening:
     'I write software for instruments that measure people. A {blue|visionOS} app ' +
     'that times reaction and cognitive load through pinch gestures, a stretchable ' +

@@ -12,7 +12,7 @@ export const experience = {
       id: 'parascalr',
       company: 'ParaScalr',
       role: 'Software Engineering Intern',
-      date: 'Summer 2026 -- Active',
+      date: 'May 2026 -- Aug 2026',
       summary:
         'Built an end-to-end EDA design-space-optimization framework and taped out a ' +
         'custom hardware accelerator for on-device voice activity detection.',
