@@ -53,8 +53,17 @@ land crushed to 988 points by a tolerance pass, which is visibly polygonal by
 
 ### Geography: Natural Earth 110m land
 
-`world-atlas@2`'s `land-110m.json`. 55KB raw, roughly 18KB gzipped. A single
-land MultiPolygon -- no borders in the file at all.
+`world-atlas@2`'s `land-110m.json`. 55,207 bytes raw, roughly 18KB gzipped.
+`objects.land` is a GeometryCollection holding exactly one MultiPolygon -- no
+borders in the file at all -- across 130 arcs and **5,129 points**, against the
+988 points in today's `coastlines.js`.
+
+The GeometryCollection detail matters: `getFeatures`
+(`dist/index.js:345`) takes the first key of `objects` and reads `.features` off
+the result of `topojson.feature()`. That is only defined for a
+GeometryCollection. A topology whose first object were a bare MultiPolygon
+would yield `undefined` and render nothing. This file is safe; a hand-rolled
+substitute might not be.
 
 Vendored, not depended on: the `world-atlas` package unpacks to 8.2MB and we
 want one file from it. `scripts/gen-land.mjs` fetches and writes
@@ -89,38 +98,105 @@ So the inverse is a 1-D root find on φ alone, then `λ = x / h_t(φ)` exactly.
 `h_t(φ)` is obtained by evaluating the blended raw projection at `λ = 1`, so the
 module never needs to know either projection's internals.
 
+Both properties were checked against the installed `d3-geo@2.0.2` before this
+spec was finalised, not assumed: `x(2λ)/x(λ) = 2.000000000000` at every latitude
+tested, `y` is bit-identical across λ, `y` is strictly increasing over 2000
+samples of φ at `t` = 0, 0.25, 0.5, 0.75 and 1, and a 60-step bisection gives a
+worst round-trip error of **1.4e-13 degrees**.
+
 This inverse is not optional. `react-simple-maps` calls `projection.invert()` at
 every gesture end (`node_modules/react-simple-maps/dist/index.js:725`) and a
 `geoProjection` built from a raw function without `.invert` throws there.
 
-The anchoring problem -- the map lurching when the projection changes underneath
-a pan transform -- is already solved upstream. `projection` is in the dep array
-of the controlled-transform effect
-(`node_modules/react-simple-maps/dist/index.js:774`), so a projection change
-re-derives the transform from the current geographic centre under the new
-projection.
+### Anchoring the morph (correction to an earlier reading of this design)
 
-**Known risk.** A projection change also re-runs the effect at
-`dist/index.js:755`, which re-binds d3-zoom via `svg.call(zoom)`. d3 stores the
-transform on the node as `__zoom`, so it should survive a mid-gesture rebind,
-but this is the one thing in this design that cannot be settled on paper.
-Verify by pinching and by wheel-zooming through the `k = 1.15 .. 2.2` band. If
-it stutters, fall back to recomputing `t` in `onMoveEnd` only, which makes the
-map un-curve on release instead of continuously. Record which one shipped.
+The map must not lurch when the projection changes underneath a pan transform.
+An earlier draft of this spec claimed react-simple-maps solves this for free,
+because `projection` is in the dep array of the controlled-transform effect at
+`node_modules/react-simple-maps/dist/index.js:774`. **That is wrong**, and the
+implementation must not rely on it. The effect opens with a guard at
+`dist/index.js:757`:
+
+```js
+if (lon === lastPosition.current.x && lat === lastPosition.current.y
+    && zoom === lastPosition.current.k) return;
+```
+
+Mid-gesture the `center` and `zoom` props are still at their pre-gesture values
+and so is `lastPosition`, so the guard early-returns and the transform is never
+re-derived. The geometry would reproject under a stale transform, which is
+precisely the lurch.
+
+So the re-anchor is ours to push. Whenever quantised `t` changes, compute the
+geographic centre from the live transform under the **outgoing** projection and
+set it as the controlled `center`, together with the live `zoom`:
+
+```js
+const centre = projection.invert([
+  (MAP_W / 2 - x) / k,
+  (MAP_H / 2 - y) / k,
+])
+```
+
+That formula is `getCoords` from `dist/index.js:322-326`, algebraically
+simplified; using the same one rsm uses internally is deliberate. Because `k`
+must have changed for `t` to change, `zoom` differs from `lastPosition.k`, the
+guard opens, and rsm re-derives the transform from that centre under the
+incoming projection.
+
+**Known risk.** The controlled effect reaches for
+`svg.call(zoomRef.current.transform, ...)`, and a projection change also re-runs
+`dist/index.js:755`, re-binding d3-zoom via `svg.call(zoom)`. Doing either
+during a live pinch or drag can make d3's in-flight gesture state disagree with
+the transform it finds on the node. This is the one thing in this design that
+cannot be settled on paper.
+
+Verify separately for wheel, trackpad pinch and drag through the
+`k = 1.15 .. 2.2` band. Fallbacks, in order of preference:
+
+1. Update `t` only when `onMove` reports `dragging` falsy, so the morph runs for
+   wheel and settles after a drag.
+2. Update `t` in `onMoveEnd` only. Note that this alone is not sufficient: by
+   the time `onMoveEnd` fires, `handleZoomEnd` has already written
+   `lastPosition`, so the guard closes again and the re-anchor needs a nudge --
+   offset the pushed centre longitude by `1e-9` degrees, alternating sign, to
+   force the guard open. That is roughly 0.1mm on the ground.
+
+Record which one shipped, here and in `CLAUDE.md`.
 
 ### Framing: both projections fitted to width, frame stays 8 line-units
 
 `.map-wrapper` stays `calc(var(--line-unit) * 8)` = 288px, max-width 700px.
 
-Equal Earth at 700px wide wants about 340px of height, so roughly 26px of Arctic
-and 26px of Antarctic fall outside the frame. Nothing in `places.pins` is in
-either band, and the current map already crops Antarctica on purpose.
+Measured, not estimated. `fitWidth(700)` on a sphere gives a projected height of
+340.7 at `t = 0`, 345.7 at `t = 0.5` and 350.0 at `t = 1`, against a 288 frame.
 
-At `t = 0` the ruled page shows through at the curved left and right edges. That
-is intended: it reads as a world traced onto notebook paper rather than a
-printed map. It does mean the older invariant "the world always covers the
-viewport" no longer holds and `clampView` does not carry over; extent is handled
-by `translateExtent`, recomputed per projection.
+Vertical placement is set by a single constant, `FRAME_CENTER_LAT = 10`: the
+projection is translated so 10°N sits at the frame's vertical midpoint. That is
+not arbitrary. It puts the frame edges at:
+
+| t | top | bottom |
+|---|---|---|
+| 0 (Equal Earth) | 87.6°N | 48.1°S |
+| 0.5 | 84.5°N | 56.6°S |
+| 1 (equirectangular) | 84.1°N | 64.1°S |
+
+The `t = 1` row reproduces the hand-picked framing of the canvas map -- `LAT_TOP
+= 84` over a 148.1° span, so 84°N to 64.1°S -- to within a tenth of a degree.
+The crop stays biased the way it already is: a few degrees off the Arctic, most
+of Antarctica off the bottom.
+
+All 39 pins sit inside the frame at both extremes, spanning y 48.2..265.3 at
+`t = 0` and 66.1..237.0 at `t = 1`, so no pin is ever clipped at zoom 1.
+
+Equal Earth is widest at the equator, where it spans the full 0..700. The ruled
+page therefore shows through at the **corners** -- high latitude, extreme
+longitude -- not down the left and right sides. That is intended: it reads as a
+world traced onto notebook paper rather than a printed one.
+
+The older invariant "the world always covers the viewport" no longer holds, and
+`clampView` does not carry over. Extent is handled by `translateExtent`, set per
+projection from that projection's own sphere bounds.
 
 ### Fly-to: a 450ms tween
 
