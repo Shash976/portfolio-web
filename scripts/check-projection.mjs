@@ -97,17 +97,29 @@ for (let z = 1; z <= 8; z += 0.001) {
 }
 assert.ok(seen.size <= 16, `expected at most 16 distinct t values, got ${seen.size}`)
 
-// 7. centerOf inverts the transform rsm applies, so it must agree with
-//    projecting the centre back out.
+// 7. centerOf must invert the transform react-simple-maps applies.
+//
+//    The transform is constructed here from a centre and a zoom, the way rsm
+//    constructs it, rather than from arbitrary x/y. That is deliberate. A plane
+//    point can sit inside the sphere's bounding box and still be off the map --
+//    Equal Earth spans only x 122..578 at 74N, against a bbox of 0..700 -- and
+//    inverting a point that is off the map is meaningless. The real map never
+//    reaches those states because translateExtent confines the frame centre to
+//    x 58..642 at k=6. An earlier version of this check asserted against
+//    { x: 300, y: 90, k: 6 }, which is exactly such an unreachable state, and
+//    failed on correct code.
 for (const t of [0, 0.5, 1]) {
   const p = morphProjection(t)
-  for (const transform of [{ x: 0, y: 0, k: 1 }, { x: -120, y: -40, k: 2.5 }, { x: 300, y: 90, k: 6 }]) {
-    const c = centerOf(p, transform)
-    const [px, py] = p(c)
-    assert.ok(Math.abs(px * transform.k + transform.x - MAP_W / 2) < 1e-6,
-      `t=${t}: centerOf x disagrees`)
-    assert.ok(Math.abs(py * transform.k + transform.y - MAP_H / 2) < 1e-6,
-      `t=${t}: centerOf y disagrees`)
+  for (const centre of [[0, 10], [-86.92, 40.42], [78.49, 17.38], [151.21, -33.87]]) {
+    for (const k of [1, 2.5, 6]) {
+      const [px, py] = p(centre)
+      const transform = { x: MAP_W / 2 - px * k, y: MAP_H / 2 - py * k, k }
+      const got = centerOf(p, transform)
+      assert.ok(Math.abs(got[0] - centre[0]) < 1e-9,
+        `t=${t} k=${k}: centerOf lon ${got[0]}, expected ${centre[0]}`)
+      assert.ok(Math.abs(got[1] - centre[1]) < 1e-9,
+        `t=${t} k=${k}: centerOf lat ${got[1]}, expected ${centre[1]}`)
+    }
   }
 }
 
