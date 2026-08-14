@@ -5,6 +5,10 @@ export const LC_USER       = 'shashg'
 export const AL_USER       = 'TheUchihaOtaku'
 export const EMAIL         = 'goel171@purdue.edu'
 
+// Google Analytics 4 Measurement ID (e.g. 'G-XXXXXXXXXX')
+// Can also be set in your .env file as VITE_GA_MEASUREMENT_ID
+export const GA_MEASUREMENT_ID = ''
+
 // ─── DATA PROXY ──────────────────────────────────────────────────────────────
 // LeetCode's GraphQL endpoint sends no CORS headers, so a browser can never call
 // it from this origin. Spotify needs a refresh-token exchange that cannot be

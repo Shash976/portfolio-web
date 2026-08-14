@@ -16,6 +16,9 @@ import Personal     from './components/Personal'
 import PlacesMap    from './components/PlacesMap'
 import Contact      from './components/Contact'
 import Footer       from './components/Footer'
+import Privacy      from './components/Privacy'
+import NotFound     from './components/NotFound'
+import { GA_MEASUREMENT_ID } from './config'
 
 function Divider() { return <hr className="app-divider" /> }
 
@@ -42,6 +45,76 @@ export default function App() {
   const frameRef = useRef(null)
   const pageRef = useRef(null)
   const hasDesk = useMediaQuery(`(min-width: ${desk.minViewport}px)`)
+
+  // Simple history-based client-side routing
+  const [path, setPath] = useState(window.location.pathname)
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setPath(window.location.pathname)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  const navigate = useCallback((to) => {
+    window.history.pushState(null, '', to)
+    setPath(to)
+    // Scroll to the top of the page when navigating between views
+    window.scrollTo(0, 0)
+  }, [])
+
+  // Adjust document title based on path
+  useEffect(() => {
+    if (path === '/privacy' || path === '/privacy-policy') {
+      document.title = 'Privacy Policy | Shashwat Goel'
+    } else if (path !== '/' && path !== '' && path !== '/index.html') {
+      document.title = '404 Page Not Found | Shashwat Goel'
+    } else {
+      document.title = 'Shashwat Goel'
+    }
+  }, [path])
+
+  // Dynamic Google Analytics injection and virtual page view tracking
+  useEffect(() => {
+    const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID || GA_MEASUREMENT_ID
+    if (!measurementId) return
+
+    // 1. Inject scripts if not already in DOM
+    const scriptId = 'google-tag-manager-script'
+    if (!document.getElementById(scriptId)) {
+      const script1 = document.createElement('script')
+      script1.id = scriptId
+      script1.async = true
+      script1.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`
+      document.head.appendChild(script1)
+
+      const script2 = document.createElement('script')
+      script2.id = 'google-tag-manager-init'
+      script2.innerHTML = `
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '${measurementId}', { send_page_view: false });
+      `
+      document.head.appendChild(script2)
+    }
+
+    // 2. Trigger configuration update and virtual page view on path changes
+    if (window.gtag) {
+      window.gtag('config', measurementId, {
+        page_path: path,
+        page_title: document.title,
+      })
+    } else {
+      window.dataLayer = window.dataLayer || []
+      window.gtag = window.gtag || function() { window.dataLayer.push(arguments) }
+      window.gtag('event', 'page_view', {
+        page_path: path,
+        page_title: document.title,
+      })
+    }
+  }, [path])
 
   return (
     <>
@@ -70,27 +143,35 @@ export default function App() {
           tabIndex={-1}
           style={{ visibility: loading ? 'hidden' : 'visible' }}
         >
-          <Nav />
-          <Hero />
-          <Divider />
-          <About />
-          <Divider />
-          <Research />
-          <Divider />
-          <Experience />
-          <Divider />
-          <Projects />
-          <Divider />
-          <Publications />
-          <Divider />
-          <Skills />
-          <Divider />
-          <Personal />
-          <Divider />
-          <PlacesMap />
-          <Divider />
-          <Contact />
-          <Footer />
+          <Nav path={path} navigate={navigate} />
+          {path === '/' || path === '' || path === '/index.html' ? (
+            <>
+              <Hero />
+              <Divider />
+              <About />
+              <Divider />
+              <Research />
+              <Divider />
+              <Experience />
+              <Divider />
+              <Projects />
+              <Divider />
+              <Publications />
+              <Divider />
+              <Skills />
+              <Divider />
+              <Personal />
+              <Divider />
+              <PlacesMap />
+              <Divider />
+              <Contact />
+            </>
+          ) : (path === '/privacy' || path === '/privacy-policy') ? (
+            <Privacy navigate={navigate} />
+          ) : (
+            <NotFound navigate={navigate} />
+          )}
+          <Footer navigate={navigate} />
         </main>
       </div>
     </>

@@ -1,12 +1,27 @@
-import { Fragment, memo, useMemo, useState } from 'react'
-import { ComposableMap, Geographies, Geography } from 'react-simple-maps'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
 import Section from './Section'
 import { places } from '../content/places'
 import { land } from '../data/land'
-import { MAP_W, MAP_H, morphProjection } from './places/morphProjection'
+import {
+  MAP_W, MAP_H, morphProjection, morphT, sphereBounds, centerOf,
+} from './places/morphProjection'
 import { buildClusters, clusterLabel } from './places/clusters'
 
 const CLUSTER_PX = 18
+
+const MIN_ZOOM = 1
+const MAX_ZOOM = 8   // still separates Venice from Florence, 1.1 deg apart
+
+// Opening view. Centred on the anchor pin's longitude so West Lafayette is in
+// frame on a narrow viewport, and on the frame's own centre latitude so nothing
+// is nudged off the top or bottom.
+const FRAME_CENTER_LAT_VIEW = 10
+
+// The map sits mid-page. Capturing the wheel to zoom would trap the reader
+// every time the cursor crossed it, so the wheel is rejected outright and zoom
+// is by pinch, double-click or the buttons.
+const filterZoomEvent = event => event.type !== 'wheel' && !event.ctrlKey && !event.button
 
 // JetBrains Mono at 10px has an advance of exactly 6px, so a label's width is
 // its length times six. That is why the labels are mono: it makes collision
@@ -79,9 +94,42 @@ export default function PlacesMap() {
   const [selected, setSelected] = useState(null)
   const pins = places.pins
 
-  // Task 5 replaces the frozen values below with live zoom state.
-  const projection = useMemo(() => morphProjection(0), [])
-  const transform = { x: 0, y: 0, k: 1 }
+  // Two pieces of state, with a strict division of labour.
+  //
+  //   view      what we have told the map to do. Drives the controlled
+  //             center/zoom props, and drives the morph.
+  //   transform what the map is actually showing, as { x, y, k }. Drives
+  //             clustering and label placement, nothing else.
+  //
+  // During a gesture d3 owns the transform and `view` sits still. At every
+  // other time `view` leads and the transform is derived from it.
+  const [view, setView] = useState({ center: [0, FRAME_CENTER_LAT_VIEW], zoom: 1 })
+  const [transform, setTransform] = useState({ x: 0, y: 0, k: 1 })
+
+  // Derived from the commanded zoom, NOT from transform.k. Feeding this from
+  // the live transform reintroduces a feedback loop between the projection and
+  // the re-anchor, which can sit and oscillate at a quantisation boundary.
+  const t = morphT(view.zoom)
+  const projection = useMemo(() => morphProjection(t), [t])
+  const translateExtent = useMemo(() => sphereBounds(projection), [projection])
+
+  const transformRef = useRef(transform)
+  transformRef.current = transform
+  const projectionRef = useRef(projection)
+  projectionRef.current = projection
+
+  // react-simple-maps suppresses onMove while it applies a controlled
+  // transform, so a fly-to, a zoom button or a cluster click would otherwise
+  // leave `transform` stale and the pins stranded where they were. Derive it
+  // instead. This cannot loop: `t` does not depend on `transform`.
+  useEffect(() => {
+    const [px, py] = projection(view.center)
+    setTransform({
+      x: MAP_W / 2 - px * view.zoom,
+      y: MAP_H / 2 - py * view.zoom,
+      k: view.zoom,
+    })
+  }, [view, projection])
 
   const clusters = useMemo(() => {
     const cs = buildClusters(pins, projection, transform, CLUSTER_PX)
@@ -114,6 +162,65 @@ export default function PlacesMap() {
   const equatorY = projection([0, 0])[1]
   const meridianX = projection([0, 0])[0]
 
+  // The nudge is load-bearing, however silly it looks.
+  //
+  // rsm's own handleZoomEnd writes lastPosition from this same transform
+  // *before* calling us, so pushing the identical centre straight back would
+  // hit the guard at dist/index.js:757 and skip the re-derivation entirely --
+  // and when the gesture has crossed a morph step, that leaves the new
+  // projection's geometry sitting under the old transform. The lurch. An
+  // alternating 1e-9 degree offset, about 0.1mm on the ground, keeps the guard
+  // open. It is invisible and it is cheaper than forking the library.
+  //
+  // What shipped: the morph band is T_START = 1.15 to T_END = 2.2, unchanged
+  // from Task 2 -- the button path steps through it cleanly, with no jump. A
+  // live pinch holds its shape and reprojects on release, which is the
+  // documented consequence of driving `t` from the commanded zoom.
+  const nudge = useRef(1)
+  const onMoveEnd = useCallback(({ coordinates, zoom }) => {
+    nudge.current = -nudge.current
+    setView({ center: [coordinates[0] + nudge.current * 1e-9, coordinates[1]], zoom })
+  }, [])
+
+  const zoomBy = useCallback(factor => {
+    setView({
+      center: centerOf(projectionRef.current, transformRef.current),
+      zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, transformRef.current.k * factor)),
+    })
+  }, [])
+
+  const resetView = useCallback(() => {
+    setSelected(null)
+    setView({ center: [0, FRAME_CENTER_LAT_VIEW], zoom: 1 })
+  }, [])
+
+  // A cluster opens; a single pin selects. Zooming to a cluster's own extent
+  // rather than a fixed step means one click always separates its members.
+  const onClusterClick = useCallback(cluster => {
+    if (cluster.members.length === 1) {
+      const pin = cluster.members[0]
+      setSelected(s => (s?.name === pin.name ? null : pin))
+      return
+    }
+    const lons = cluster.members.map(m => m.lon)
+    const lats = cluster.members.map(m => m.lat)
+    const spanLon = Math.max(...lons) - Math.min(...lons)
+    const spanLat = Math.max(...lats) - Math.min(...lats)
+    // Cities sharing a coordinate give no span to fit to, so step in rather
+    // than dividing by ~zero and slamming straight to MAX_ZOOM.
+    const zoom = (spanLon < 0.01 && spanLat < 0.01)
+      ? Math.min(MAX_ZOOM, transformRef.current.k * 2.5)
+      : Math.min(MAX_ZOOM, Math.max(
+        transformRef.current.k * 1.5,
+        Math.min(240 / Math.max(spanLon, 0.5), 100 / Math.max(spanLat, 0.5)),
+      ))
+    setView({
+      center: [(Math.min(...lons) + Math.max(...lons)) / 2,
+        (Math.min(...lats) + Math.max(...lats)) / 2],
+      zoom,
+    })
+  }, [])
+
   return (
     <Section id="placesmap" eyebrow={places.eyebrow} signal={places.signal} title={places.title}>
       <div className="map-container">
@@ -127,17 +234,35 @@ export default function PlacesMap() {
             className="map-svg"
             aria-hidden="true"
           >
-            {/* Equator and prime meridian only. A full graticule would compete
-                with the ruled page showing through behind the map. */}
-            <line className="map-grid" x1={0} y1={equatorY} x2={MAP_W} y2={equatorY} />
-            <line className="map-grid" x1={meridianX} y1={0} x2={meridianX} y2={MAP_H} />
+            <ZoomableGroup
+              center={view.center}
+              zoom={view.zoom}
+              minZoom={MIN_ZOOM}
+              maxZoom={MAX_ZOOM}
+              translateExtent={translateExtent}
+              filterZoomEvent={filterZoomEvent}
+              onMove={({ x, y, zoom }) => setTransform({ x, y, k: zoom })}
+              onMoveEnd={onMoveEnd}
+            >
+              {/* Equator and prime meridian only. A full graticule would compete
+                  with the ruled page showing through behind the map. They are in
+                  plane coordinates, so they belong inside the group and scale
+                  with the land. */}
+              <line className="map-grid" x1={0} y1={equatorY} x2={MAP_W} y2={equatorY} />
+              <line className="map-grid" x1={meridianX} y1={0} x2={meridianX} y2={MAP_H} />
 
-            <Land />
+              <Land />
+            </ZoomableGroup>
 
+            {/* Marks and labels are placed in screen space -- buildClusters has
+                already folded the transform in -- so they sit outside the group,
+                not inside its scaled coordinate system. */}
             <g className="map-marks">
               {clusters.map((c, i) => (
                 <g key={i} transform={`translate(${c.x} ${c.y})`}
-                   className={`map-pin map-pin-${c.kind}${c.selected ? ' is-selected' : ''}`}>
+                   className={`map-pin map-pin-${c.kind}${c.selected ? ' is-selected' : ''}`}
+                   onClick={() => onClusterClick(c)}
+                   style={{ cursor: 'pointer' }}>
                   {c.members.length > 1 ? (
                     <>
                       <circle className="map-pin-ring" r={10} />
@@ -162,6 +287,32 @@ export default function PlacesMap() {
               ))}
             </g>
           </ComposableMap>
+
+          {/* Absolutely positioned inside a fixed-height frame, so these cost
+              the 36px grid nothing. */}
+          <div className="map-zoom">
+            <button type="button" className="map-zoom-btn" aria-label={places.controls.zoomIn}
+                    onClick={() => zoomBy(1.8)}>
+              <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false">
+                <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+            </button>
+            <button type="button" className="map-zoom-btn" aria-label={places.controls.zoomOut}
+                    onClick={() => zoomBy(1 / 1.8)}>
+              <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false">
+                <path d="M1 6.5h11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+              </svg>
+            </button>
+            <button type="button" className="map-zoom-btn" aria-label={places.controls.reset}
+                    onClick={resetView}>
+              <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false">
+                <path d="M2 6.5a4.5 4.5 0 1 1 1.5 3.35" stroke="currentColor" strokeWidth="1.4"
+                      strokeLinecap="round" fill="none" />
+                <path d="M2 3v3.5h3.5" stroke="currentColor" strokeWidth="1.4"
+                      strokeLinecap="round" strokeLinejoin="round" fill="none" />
+              </svg>
+            </button>
+          </div>
         </div>
 
         <p className="map-scroll-hint">{places.scrollHint}</p>
