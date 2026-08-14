@@ -19,4 +19,24 @@
 }
 .footer-container { display: flex; flex-direction: column; }
 .footer-text { font-family: var(--font-hand); font-size: 1.05rem; color: var(--ink-2); margin: 0; line-height: var(--line-unit); }
+.footer-links {
+  display: flex;
+  gap: .6rem;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  line-height: var(--line-unit);
+  color: var(--pencil);
+}
+.footer-link-item {
+  color: var(--blue-pen);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.footer-link-item:hover {
+  color: var(--red-pen);
+}
+.footer-sep {
+  color: var(--pencil);
+}
 .footer-meta { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--pencil); margin: 0; line-height: var(--line-unit); }

@@ -1,455 +1,146 @@
-import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps'
 import Section from './Section'
-import { useTheme, lightPalette, darkPalette } from '../hooks/useTheme'
 import { places } from '../content/places'
-import { coastlines } from '../data/coastlines'
+import { land } from '../data/land'
+import {
+  MAP_W, MAP_H, morphProjection, morphT, sphereBounds, centerOf,
+} from './places/morphProjection'
+import { buildClusters, clusterLabel } from './places/clusters'
 
-// Equirectangular, drawn at a true 1:1 degree ratio so nothing is stretched.
-// Antarctica is cropped -- nothing on this page is there and it would eat a
-// third of the frame. This is the *world*: a fixed 700x288 coordinate space
-// that the view transform scales and slides over. The viewport is whatever the
-// wrapper happens to be, which is 700 at most and 375 on a phone.
-const MAP_W    = 700
-const MAP_H    = 288
-const LAT_TOP  = 84
-const LAT_SPAN = 360 * (MAP_H / MAP_W)   // 148.1deg, keeps degrees square
+const CLUSTER_PX = 18
 
-const MIN_SCALE  = 1
-const MAX_SCALE  = 8    // separates Venice from Florence, 1.1deg apart
-const PIN_ZOOM   = 4    // where a click in the list lands: close, but with neighbours still in frame
-const CLUSTER_PX = 18   // screen-space, so zooming splits clusters for free
-const HIT_PX     = 16
-const DRAG_SLOP  = 4    // past this a pointer-up is a drag, not a selection
+const MIN_ZOOM = 1
+const MAX_ZOOM = 8   // still separates Venice from Florence, 1.1 deg apart
 
-const project = (lat, lon) => ({
-  x: (lon + 180) * (MAP_W / 360),
-  y: (LAT_TOP - lat) * (MAP_H / LAT_SPAN),
+// Opening view. Centred on the anchor pin's longitude so West Lafayette is in
+// frame on a narrow viewport, and on the frame's own centre latitude so nothing
+// is nudged off the top or bottom.
+const FRAME_CENTER_LAT_VIEW = 10
+
+// The map sits mid-page. Capturing the wheel to zoom would trap the reader
+// every time the cursor crossed it, so the wheel is rejected outright and zoom
+// is by pinch, double-click or the buttons.
+const filterZoomEvent = event => event.type !== 'wheel' && !event.ctrlKey && !event.button
+
+// JetBrains Mono at 10px has an advance of exactly 6px, so a label's width is
+// its length times six. That is why the labels are mono: it makes collision
+// detection free, where getComputedTextLength() would cost a reflow per label
+// per frame.
+const LABEL_PX = 6
+const labelWidth = name => name.length * LABEL_PX
+
+// The land path is the expensive thing on this map and it only depends on the
+// projection, so it is kept out of the way of anything that changes on hover or
+// on pan.
+const Land = memo(function Land() {
+  return (
+    <Geographies geography={land}>
+      {({ geographies }) => geographies.map((geo, i) => (
+        // tabIndex={-1} is not optional. Geography hardcodes tabIndex="0"
+        // (dist/index.js:546), which would put a focus stop on a path inside an
+        // aria-hidden SVG -- focus landing on something screen readers cannot
+        // see. restProps is spread last, so this override takes.
+        <Geography key={i} geography={geo} className="map-land" tabIndex={-1} />
+      ))}
+    </Geographies>
+  )
 })
 
-const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n))
-
-// Keeps the world covering the viewport at all times: pan can never expose an
-// empty margin, and you cannot drag the map off into space and lose it.
-function clampView(v, vw, vh) {
-  const scale = clamp(v.scale, MIN_SCALE, MAX_SCALE)
-  const ws = MAP_W * scale
-  const hs = MAP_H * scale
-  return {
-    scale,
-    tx: ws <= vw ? (vw - ws) / 2 : clamp(v.tx, vw - ws, 0),
-    ty: hs <= vh ? (vh - hs) / 2 : clamp(v.ty, vh - hs, 0),
-  }
-}
-
-const centerOn = (wx, wy, scale, vw, vh) =>
-  clampView({ scale, tx: vw / 2 - wx * scale, ty: vh / 2 - wy * scale }, vw, vh)
-
-// Zoom about a screen point: the world coordinate under the cursor stays put.
-function zoomAt(v, factor, sx, sy, vw, vh) {
-  const scale = clamp(v.scale * factor, MIN_SCALE, MAX_SCALE)
-  const wx = (sx - v.tx) / v.scale
-  const wy = (sy - v.ty) / v.scale
-  return clampView({ scale, tx: sx - wx * scale, ty: sy - wy * scale }, vw, vh)
-}
-
 /**
- * Content lives in src/content/places.js. The outlines are generated -- run
- * `node scripts/gen-coastlines.mjs src/data/coastlines.js` to rebuild them at a
- * different level of detail. They are deliberately coarse: a traced map in a
- * notebook is polygonal, and the coastline is scenery here, not the content.
+ * Places the names beside their pins: right of the pin, else left of it, else
+ * not at all.
+ *
+ * Dropping a label is deliberate. The canvas version pushed a colliding label
+ * down 12px without limit, which at this density stacked names into columns
+ * unrelated to the pins they named. A dropped label costs nothing -- the pin is
+ * still drawn, the button list is still below, and zooming in makes room.
  */
-export default function PlacesMap() {
-  const canvasRef = useRef(null)
-  const wrapRef   = useRef(null)
-  const [selected, setSelected] = useState(null)
-  const { theme } = useTheme()
-  const pins = places.pins
+function layoutLabels(clusters, selectedName) {
+  const placed = []
+  const out = []
 
-  // The view is a ref, not state. Panning fires on every pointermove, and
-  // putting it in state would tear down and rebuild the draw effect -- with its
-  // IntersectionObserver and rAF loop -- sixty times a second.
-  const sizeRef     = useRef({ w: MAP_W, h: MAP_H })
-  const viewRef     = useRef({ scale: 1, tx: 0, ty: 0 })
-  const drawRef     = useRef(null)
-  const clustersRef = useRef([])
-  const pointersRef = useRef(new Map())
-  const dragRef     = useRef(null)
-  const pinchRef    = useRef(null)
-  const initedRef   = useRef(false)
-
-  const anchorPin = useMemo(
-    () => pins.find(p => p.type === 'current') || pins.find(p => p.type === 'home') || pins[0],
-    [pins],
+  const free = (lx, ly, w) => !placed.some(
+    r => Math.abs(r.y - ly) < 11 && lx < r.x + r.w + 4 && lx + w + 4 > r.x,
+  )
+  const clearOfPins = (self, ly, left, right) => !clusters.some(
+    o => o !== self && Math.abs(o.y - ly) < 12 && o.x > left - 6 && o.x < right + 6,
   )
 
-  // Mount and reset both land here. On a narrow viewport this resolves to
-  // tx = 0, which puts the Americas in frame with West Lafayette near the
-  // middle; the rule is written out so it still holds from a zoomed state.
-  const defaultView = useCallback(() => {
-    const { w, h } = sizeRef.current
-    const p = project(anchorPin.lat, anchorPin.lon)
-    return centerOn(p.x, p.y, 1, w, h)
-  }, [anchorPin])
+  const place = (c, force) => {
+    const pin = clusterLabel(c, selectedName)
+    const w = labelWidth(pin.name)
+    const ly = c.y + 4
+    const right = c.x + 14
+    const left = c.x - 14 - w
 
-  const apply = useCallback(next => {
-    viewRef.current = next
-    drawRef.current?.()
-  }, [])
+    let lx = null
+    if (right + w < MAP_W && free(right, ly, w) && clearOfPins(c, ly, right, right + w)) lx = right
+    else if (left > 0 && free(left, ly, w) && clearOfPins(c, ly, left, left + w)) lx = left
+    else if (force) lx = right + w < MAP_W ? right : left
+    if (lx === null) return
 
-  const zoomToCluster = useCallback(cluster => {
-    const { w, h } = sizeRef.current
-    const xs = cluster.members.map(m => project(m.lat, m.lon).x)
-    const ys = cluster.members.map(m => project(m.lat, m.lon).y)
-    const minX = Math.min(...xs), maxX = Math.max(...xs)
-    const minY = Math.min(...ys), maxY = Math.max(...ys)
-    const spanX = maxX - minX
-    const spanY = maxY - minY
-    // Cities that share a coordinate to within a world unit give no span to fit
-    // to, so just step in rather than dividing by ~zero and slamming to 8x.
-    const scale = (spanX < 1 && spanY < 1)
-      ? viewRef.current.scale * 2.5
-      : Math.min((w * 0.6) / Math.max(spanX, 1), (h * 0.6) / Math.max(spanY, 1))
-    apply(centerOn((minX + maxX) / 2, (minY + maxY) / 2, scale, w, h))
-  }, [apply])
-
-  const hitAt = useCallback((sx, sy) => {
-    let found = null
-    for (const c of clustersRef.current) {
-      if (Math.hypot(sx - c.x, sy - c.y) < HIT_PX) found = c
-    }
-    return found
-  }, [])
-
-  const localPoint = e => {
-    const rect = canvasRef.current.getBoundingClientRect()
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top }
+    placed.push({ x: lx, y: ly, w })
+    out.push({ key: pin.name, x: lx, y: ly, name: pin.name, selected: c.selected })
   }
 
-  // ── Pointer handling ───────────────────────────────────────────────────────
-  // Drag pans, two pointers pinch, a click that did not travel selects. There
-  // is deliberately no wheel handler: the map sits mid-page, and capturing
-  // scroll to zoom would trap the reader every time the cursor crossed it.
+  for (const c of clusters) if (c.members.length === 1 && !c.selected) place(c, false)
+  // The selected pin is always named, and drawn last so it sits on top.
+  for (const c of clusters) if (c.selected) place(c, true)
+  return out
+}
 
-  const onPointerDown = useCallback(e => {
-    const p = localPoint(e)
-    pointersRef.current.set(e.pointerId, p)
-    canvasRef.current.setPointerCapture?.(e.pointerId)
-    if (pointersRef.current.size === 1) {
-      dragRef.current = { last: p, moved: 0 }
-      pinchRef.current = null
-    } else if (pointersRef.current.size === 2) {
-      const [a, b] = [...pointersRef.current.values()]
-      pinchRef.current = { dist: Math.hypot(a.x - b.x, a.y - b.y) }
-      dragRef.current = null
-    }
-  }, [])
+export default function PlacesMap() {
+  const [selected, setSelected] = useState(null)
+  const pins = places.pins
 
-  const onPointerMove = useCallback(e => {
-    if (!pointersRef.current.has(e.pointerId)) {
-      // Hover: no button held, so this is just the selection highlight.
-      if (pointersRef.current.size === 0) {
-        const p = localPoint(e)
-        const hit = hitAt(p.x, p.y)
-        setSelected(hit && hit.members.length === 1 ? hit.members[0] : null)
-      }
-      return
-    }
-    const p = localPoint(e)
-    pointersRef.current.set(e.pointerId, p)
-    const { w, h } = sizeRef.current
+  // Two pieces of state, with a strict division of labour.
+  //
+  //   view      what we have told the map to do. Drives the controlled
+  //             center/zoom props, and drives the morph.
+  //   transform what the map is actually showing, as { x, y, k }. Drives
+  //             clustering and label placement, nothing else.
+  //
+  // During a gesture d3 owns the transform and `view` sits still. At every
+  // other time `view` leads and the transform is derived from it.
+  const [view, setView] = useState({ center: [0, FRAME_CENTER_LAT_VIEW], zoom: 1 })
+  const [transform, setTransform] = useState({ x: 0, y: 0, k: 1 })
 
-    if (pointersRef.current.size >= 2 && pinchRef.current) {
-      const [a, b] = [...pointersRef.current.values()]
-      const dist = Math.hypot(a.x - b.x, a.y - b.y)
-      if (pinchRef.current.dist > 0) {
-        const factor = dist / pinchRef.current.dist
-        apply(zoomAt(viewRef.current, factor, (a.x + b.x) / 2, (a.y + b.y) / 2, w, h))
-      }
-      pinchRef.current.dist = dist
-      return
-    }
+  // Derived from the commanded zoom, NOT from transform.k. Feeding this from
+  // the live transform reintroduces a feedback loop between the projection and
+  // the re-anchor, which can sit and oscillate at a quantisation boundary.
+  const t = morphT(view.zoom)
+  const projection = useMemo(() => morphProjection(t), [t])
+  const translateExtent = useMemo(() => sphereBounds(projection), [projection])
 
-    const drag = dragRef.current
-    if (!drag) return
-    const dx = p.x - drag.last.x
-    const dy = p.y - drag.last.y
-    drag.last = p
-    drag.moved += Math.hypot(dx, dy)
-    const v = viewRef.current
-    apply(clampView({ scale: v.scale, tx: v.tx + dx, ty: v.ty + dy }, w, h))
-  }, [apply, hitAt])
+  const transformRef = useRef(transform)
+  transformRef.current = transform
+  const projectionRef = useRef(projection)
+  projectionRef.current = projection
 
-  const endPointer = useCallback(e => {
-    const wasDragging = dragRef.current
-    pointersRef.current.delete(e.pointerId)
-    if (pointersRef.current.size < 2) pinchRef.current = null
-    if (pointersRef.current.size === 0) dragRef.current = null
-    if (!wasDragging || wasDragging.moved > DRAG_SLOP) return
-
-    const p = localPoint(e)
-    const hit = hitAt(p.x, p.y)
-    if (!hit) { setSelected(null); return }
-    if (hit.members.length > 1) { zoomToCluster(hit); return }
-    const pin = hit.members[0]
-    setSelected(s => (s?.name === pin.name ? null : pin))
-  }, [hitAt, zoomToCluster])
-
-  const onDoubleClick = useCallback(e => {
-    const p = localPoint(e)
-    const { w, h } = sizeRef.current
-    apply(zoomAt(viewRef.current, 1.8, p.x, p.y, w, h))
-  }, [apply])
-
-  const zoomButton = useCallback(factor => {
-    const { w, h } = sizeRef.current
-    apply(zoomAt(viewRef.current, factor, w / 2, h / 2, w, h))
-  }, [apply])
-
-  const resetView = useCallback(() => {
-    setSelected(null)
-    apply(defaultView())
-  }, [apply, defaultView])
-
-  const selectFromList = useCallback(pin => {
-    const { w, h } = sizeRef.current
-    if (selected?.name === pin.name) {
-      setSelected(null)
-      apply(defaultView())
-      return
-    }
-    setSelected(pin)
-    const p = project(pin.lat, pin.lon)
-    apply(centerOn(p.x, p.y, PIN_ZOOM, w, h))
-  }, [selected, apply, defaultView])
-
-  // ── Drawing ────────────────────────────────────────────────────────────────
-
+  // react-simple-maps suppresses onMove while it applies a controlled
+  // transform, so a fly-to, a zoom button or a cluster click would otherwise
+  // leave `transform` stale and the pins stranded where they were. Derive it
+  // instead. This cannot loop: `t` does not depend on `transform`.
   useEffect(() => {
-    const canvas = canvasRef.current
-    const wrap   = wrapRef.current
-    if (!canvas || !wrap) return
-    const ctx = canvas.getContext('2d')
+    const [px, py] = projection(view.center)
+    setTransform({
+      x: MAP_W / 2 - px * view.zoom,
+      y: MAP_H / 2 - py * view.zoom,
+      k: view.zoom,
+    })
+  }, [view, projection])
 
-    const palette = theme === 'dark' ? darkPalette : lightPalette
-    const css = getComputedStyle(document.documentElement)
-    const land  = css.getPropertyValue('--land').trim()  || palette.land
-    const coast = css.getPropertyValue('--coast').trim() || palette.coast
-    const grid  = theme === 'dark' ? 'rgba(120,158,224,0.11)' : 'rgba(30,80,180,0.10)'
-    // Red and blue carry meaning on this page. Everything that is not where I
-    // live now and not where I grew up is pencil.
-    const inkFor = kind =>
-      kind === 'home' ? palette.redPen : kind === 'current' ? palette.bluePen : palette.pencil
+  const clusters = useMemo(() => {
+    const cs = buildClusters(pins, projection, transform, CLUSTER_PX)
+    for (const c of cs) c.selected = !!selected && c.members.some(m => m.name === selected.name)
+    return cs
+  }, [pins, projection, transform.x, transform.y, transform.k, selected])
 
-    let raf = null
-    let pulse = 0
+  const labels = useMemo(() => layoutLabels(clusters, selected?.name), [clusters, selected])
 
-    const tracePath = () => {
-      ctx.beginPath()
-      for (const ring of coastlines) {
-        ring.forEach(([lon, lat], i) => {
-          const { x, y } = project(lat, lon)
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y)
-        })
-        ctx.closePath()
-      }
-    }
-
-    // Greedy, in screen space. Because it re-runs every frame against the
-    // current transform, zooming pulls clusters apart with no extra machinery:
-    // the seven cities inside 5deg of central Europe are one mark at 1x and
-    // seven labelled pins at 8x.
-    const buildClusters = view => {
-      const out = []
-      for (const p of pins) {
-        const w = project(p.lat, p.lon)
-        const x = w.x * view.scale + view.tx
-        const y = w.y * view.scale + view.ty
-        const hit = out.find(c => Math.hypot(c.x - x, c.y - y) < CLUSTER_PX)
-        if (hit) {
-          hit.members.push(p)
-          const n = hit.members.length
-          hit.x += (x - hit.x) / n
-          hit.y += (y - hit.y) / n
-        } else {
-          out.push({ x, y, members: [p] })
-        }
-      }
-      for (const c of out) {
-        c.kind = c.members.some(m => m.type === 'home') ? 'home'
-          : c.members.some(m => m.type === 'current') ? 'current' : 'visited'
-        c.selected = !!selected && c.members.some(m => m.name === selected.name)
-      }
-      return out
-    }
-
-    function draw() {
-      const { w: VW, h: VH } = sizeRef.current
-      const view = viewRef.current
-      ctx.clearRect(0, 0, VW, VH)
-
-      // Equator and prime meridian only. A full graticule would compete with
-      // the ruled page showing through behind the map.
-      const eq = project(0, 0)
-      const eqY = eq.y * view.scale + view.ty
-      const pmX = (MAP_W / 2) * view.scale + view.tx
-      ctx.strokeStyle = grid
-      ctx.lineWidth = 1
-      ctx.setLineDash([3, 5])
-      ctx.beginPath()
-      ctx.moveTo(0, eqY); ctx.lineTo(VW, eqY)
-      ctx.moveTo(pmX, 0); ctx.lineTo(pmX, VH)
-      ctx.stroke()
-      ctx.setLineDash([])
-
-      // Land: a faint wash under a single inked coastline, the way you would
-      // shade in a traced map rather than print one. The line width divides by
-      // the scale so the ink stays 0.9px at 8x instead of becoming a smear.
-      ctx.save()
-      ctx.translate(view.tx, view.ty)
-      ctx.scale(view.scale, view.scale)
-      tracePath()
-      ctx.fillStyle = land
-      ctx.fill('evenodd')
-      ctx.strokeStyle = coast
-      ctx.lineWidth = 0.9 / view.scale
-      ctx.lineJoin = 'round'
-      ctx.stroke()
-      ctx.restore()
-
-      const clusters = buildClusters(view)
-      clustersRef.current = clusters
-      const onScreen = clusters.filter(c => c.x > -40 && c.x < VW + 40 && c.y > -40 && c.y < VH + 40)
-
-      ctx.font = '500 10px "JetBrains Mono", monospace'
-
-      // Pass 1: the marks. Pins keep their screen size at every zoom.
-      for (const c of onScreen) {
-        const color = inkFor(c.kind)
-        const many = c.members.length > 1
-        ctx.strokeStyle = color
-        ctx.lineWidth = 1.2
-        ctx.beginPath()
-        const r = many ? 10 : (c.selected ? 11 : 6 + Math.sin(pulse) * 1.6)
-        ctx.arc(c.x, c.y, r, 0, Math.PI * 2)
-        ctx.stroke()
-
-        if (many) {
-          ctx.fillStyle = color
-          ctx.textAlign = 'center'
-          ctx.textBaseline = 'middle'
-          ctx.fillText(String(c.members.length), c.x, c.y + 0.5)
-          ctx.textAlign = 'left'
-          ctx.textBaseline = 'alphabetic'
-        } else {
-          ctx.fillStyle = color
-          ctx.beginPath()
-          ctx.arc(c.x, c.y, c.selected ? 5 : 3.2, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-
-      // Pass 2: the labels. Right side, then left side, then give up -- the old
-      // code pushed a colliding label down 12px without limit, which at this
-      // density stacked names into columns unrelated to their pins. A dropped
-      // label costs nothing: the pin is still there, the list is still below,
-      // and zooming in makes room.
-      const placed = []
-      const free = (lx, ly, w) => !placed.some(
-        r => Math.abs(r.y - ly) < 11 && lx < r.x + r.w + 4 && lx + w + 4 > r.x,
-      )
-      const clearOfPins = (self, ly, left, right) => !onScreen.some(
-        o => o !== self && Math.abs(o.y - ly) < 12 && o.x > left - 6 && o.x < right + 6,
-      )
-
-      const label = (c, force) => {
-        // A selected place is always named, even when it is riding inside a
-        // cluster -- West Lafayette and Indianapolis stay within 16px of each
-        // other even at 8x, and the one pin that says "here, now" should never
-        // be reduced to a bare count.
-        const place = c.members.length === 1
-          ? c.members[0]
-          : c.members.find(m => m.name === selected?.name) || c.members[0]
-        const w = ctx.measureText(place.name).width
-        const ly = c.y + 4
-        const right = c.x + 14
-        const left  = c.x - 14 - w
-        let lx = null
-        if (right + w < VW && free(right, ly, w) && clearOfPins(c, ly, right, right + w)) lx = right
-        else if (left > 0 && free(left, ly, w) && clearOfPins(c, ly, left, left + w)) lx = left
-        else if (force) lx = right + w < VW ? right : left
-        if (lx === null) return
-        placed.push({ x: lx, y: ly, w })
-        ctx.textAlign = 'left'
-        ctx.fillStyle = c.selected ? palette.ink : palette.pencil
-        ctx.fillText(place.name, lx, ly)
-      }
-
-      for (const c of onScreen) {
-        if (c.members.length === 1 && !c.selected) label(c, false)
-      }
-      // The selected pin always gets its name, drawn last and on top.
-      for (const c of onScreen) {
-        if (c.selected) label(c, true)
-      }
-    }
-
-    drawRef.current = draw
-
-    // The canvas fills the wrapper, which is a fixed 8 line-units tall and at
-    // most 700 wide. Setting the display size inline here beat the stylesheet
-    // once, which is how the canvas ended up 700px wide inside a 375px phone
-    // with half the world clipped off the right-hand side. It is CSS's job.
-    const dpr = window.devicePixelRatio || 1
-    const measure = () => {
-      const rect = canvas.getBoundingClientRect()
-      const w = Math.round(rect.width) || MAP_W
-      const h = Math.round(rect.height) || MAP_H
-      sizeRef.current = { w, h }
-      canvas.width  = w * dpr
-      canvas.height = h * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      // Re-clamp rather than re-centre: a reader who has panned somewhere keeps
-      // their place when the window changes size.
-      viewRef.current = clampView(viewRef.current, w, h)
-    }
-
-    measure()
-    // Only the very first run picks the opening view. This effect also re-runs
-    // on theme and on every hover, and re-centring there would yank the map out
-    // from under anyone who had panned away.
-    if (!initedRef.current) {
-      initedRef.current = true
-      viewRef.current = defaultView()
-    }
-
-    const ro = new ResizeObserver(() => { measure(); draw() })
-    ro.observe(wrap)
-
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReduced) {
-      draw()
-      return () => { ro.disconnect(); drawRef.current = null }
-    }
-
-    // The pins only breathe while the map is on screen. A canvas repainting at
-    // 60fps behind six screens of scroll is pure battery burn.
-    let running = false
-    const loop = () => { pulse += 0.045; draw(); raf = requestAnimationFrame(loop) }
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && !running) { running = true; loop() }
-      else if (!entry.isIntersecting && running) { running = false; cancelAnimationFrame(raf) }
-    }, { threshold: 0 })
-
-    draw()
-    io.observe(wrap)
-
-    return () => {
-      io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); drawRef.current = null
-    }
-  }, [theme, selected, pins, defaultView])
-
-  // Grouped for the eye only. The buttons stay a flat sequence in the DOM, so
-  // the reading order a screen reader gets is exactly what it was before.
+  // Grouped for the eye only. The buttons stay a flat sequence in the DOM, so a
+  // screen reader gets exactly the reading order it got before.
   const groups = useMemo(() => {
     const order = []
     const byCountry = new Map()
@@ -468,34 +159,146 @@ export default function PlacesMap() {
       .sort((a, b) => rank(a.country) - rank(b.country) || a.i - b.i)
   }, [pins])
 
+  const equatorY = projection([0, 0])[1]
+  const meridianX = projection([0, 0])[0]
+
+  // The nudge is load-bearing, however silly it looks.
+  //
+  // rsm's own handleZoomEnd writes lastPosition from this same transform
+  // *before* calling us, so pushing the identical centre straight back would
+  // hit the guard at dist/index.js:757 and skip the re-derivation entirely --
+  // and when the gesture has crossed a morph step, that leaves the new
+  // projection's geometry sitting under the old transform. The lurch. An
+  // alternating 1e-9 degree offset, about 0.1mm on the ground, keeps the guard
+  // open. It is invisible and it is cheaper than forking the library.
+  //
+  // What shipped: the morph band is T_START = 1.15 to T_END = 2.2, unchanged
+  // from Task 2 -- the button path steps through it cleanly, with no jump. A
+  // live pinch holds its shape and reprojects on release, which is the
+  // documented consequence of driving `t` from the commanded zoom.
+  const nudge = useRef(1)
+  const onMoveEnd = useCallback(({ coordinates, zoom }) => {
+    nudge.current = -nudge.current
+    setView({ center: [coordinates[0] + nudge.current * 1e-9, coordinates[1]], zoom })
+  }, [])
+
+  const zoomBy = useCallback(factor => {
+    setView({
+      center: centerOf(projectionRef.current, transformRef.current),
+      zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, transformRef.current.k * factor)),
+    })
+  }, [])
+
+  const resetView = useCallback(() => {
+    setSelected(null)
+    setView({ center: [0, FRAME_CENTER_LAT_VIEW], zoom: 1 })
+  }, [])
+
+  // A cluster opens; a single pin selects. Zooming to a cluster's own extent
+  // rather than a fixed step means one click always separates its members.
+  const onClusterClick = useCallback(cluster => {
+    if (cluster.members.length === 1) {
+      const pin = cluster.members[0]
+      setSelected(s => (s?.name === pin.name ? null : pin))
+      return
+    }
+    const lons = cluster.members.map(m => m.lon)
+    const lats = cluster.members.map(m => m.lat)
+    const spanLon = Math.max(...lons) - Math.min(...lons)
+    const spanLat = Math.max(...lats) - Math.min(...lats)
+    // Cities sharing a coordinate give no span to fit to, so step in rather
+    // than dividing by ~zero and slamming straight to MAX_ZOOM.
+    const zoom = (spanLon < 0.01 && spanLat < 0.01)
+      ? Math.min(MAX_ZOOM, transformRef.current.k * 2.5)
+      : Math.min(MAX_ZOOM, Math.max(
+        transformRef.current.k * 1.5,
+        Math.min(240 / Math.max(spanLon, 0.5), 100 / Math.max(spanLat, 0.5)),
+      ))
+    setView({
+      center: [(Math.min(...lons) + Math.max(...lons)) / 2,
+        (Math.min(...lats) + Math.max(...lats)) / 2],
+      zoom,
+    })
+  }, [])
+
   return (
     <Section id="placesmap" eyebrow={places.eyebrow} signal={places.signal} title={places.title}>
       <div className="map-container">
         <p className="map-intro">{places.intro}</p>
 
-        <div className="map-wrapper" ref={wrapRef}>
-          <canvas
-            ref={canvasRef}
-            className="map-canvas"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endPointer}
-            onPointerCancel={endPointer}
-            onPointerLeave={() => { if (pointersRef.current.size === 0) setSelected(null) }}
-            onDoubleClick={onDoubleClick}
+        <div className="map-wrapper">
+          <ComposableMap
+            projection={projection}
+            width={MAP_W}
+            height={MAP_H}
+            className="map-svg"
             aria-hidden="true"
-          />
+          >
+            <ZoomableGroup
+              center={view.center}
+              zoom={view.zoom}
+              minZoom={MIN_ZOOM}
+              maxZoom={MAX_ZOOM}
+              translateExtent={translateExtent}
+              filterZoomEvent={filterZoomEvent}
+              onMove={({ x, y, zoom }) => setTransform({ x, y, k: zoom })}
+              onMoveEnd={onMoveEnd}
+            >
+              {/* Equator and prime meridian only. A full graticule would compete
+                  with the ruled page showing through behind the map. They are in
+                  plane coordinates, so they belong inside the group and scale
+                  with the land. */}
+              <line className="map-grid" x1={0} y1={equatorY} x2={MAP_W} y2={equatorY} />
+              <line className="map-grid" x1={meridianX} y1={0} x2={meridianX} y2={MAP_H} />
+
+              <Land />
+            </ZoomableGroup>
+
+            {/* Marks and labels are placed in screen space -- buildClusters has
+                already folded the transform in -- so they sit outside the group,
+                not inside its scaled coordinate system. */}
+            <g className="map-marks">
+              {clusters.map((c, i) => (
+                <g key={i} transform={`translate(${c.x} ${c.y})`}
+                   className={`map-pin map-pin-${c.kind}${c.selected ? ' is-selected' : ''}`}
+                   onClick={() => onClusterClick(c)}
+                   style={{ cursor: 'pointer' }}>
+                  {c.members.length > 1 ? (
+                    <>
+                      <circle className="map-pin-ring" r={10} />
+                      <text className="map-pin-count" y={3.5}>{c.members.length}</text>
+                    </>
+                  ) : (
+                    <>
+                      <circle className="map-pin-ring" r={c.selected ? 11 : 7} />
+                      <circle className="map-pin-dot" r={c.selected ? 5 : 3.2} />
+                    </>
+                  )}
+                </g>
+              ))}
+            </g>
+
+            <g className="map-labels">
+              {labels.map(l => (
+                <text key={l.key} x={l.x} y={l.y}
+                      className={`map-label${l.selected ? ' is-selected' : ''}`}>
+                  {l.name}
+                </text>
+              ))}
+            </g>
+          </ComposableMap>
+
           {/* Absolutely positioned inside a fixed-height frame, so these cost
               the 36px grid nothing. */}
           <div className="map-zoom">
             <button type="button" className="map-zoom-btn" aria-label={places.controls.zoomIn}
-                    onClick={() => zoomButton(1.8)}>
+                    onClick={() => zoomBy(1.8)}>
               <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false">
                 <path d="M6.5 1v11M1 6.5h11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
             </button>
             <button type="button" className="map-zoom-btn" aria-label={places.controls.zoomOut}
-                    onClick={() => zoomButton(1 / 1.8)}>
+                    onClick={() => zoomBy(1 / 1.8)}>
               <svg width="13" height="13" viewBox="0 0 13 13" aria-hidden="true" focusable="false">
                 <path d="M1 6.5h11" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
               </svg>
@@ -514,8 +317,9 @@ export default function PlacesMap() {
 
         <p className="map-scroll-hint">{places.scrollHint}</p>
 
-        {/* The canvas is decorative. These buttons are the real control, so the
-            map works by keyboard and on a touchscreen, where hover does not exist. */}
+        {/* The map is decorative. These buttons are the real control, so the
+            section works by keyboard and on a touchscreen, where hover does not
+            exist. */}
         <div className="map-pins">
           {groups.map(g => (
             <Fragment key={g.country}>
@@ -525,7 +329,7 @@ export default function PlacesMap() {
                   key={p.name}
                   type="button"
                   className={`map-pin-btn${selected?.name === p.name ? ' map-pin-active' : ''}`}
-                  onClick={() => selectFromList(p)}
+                  onClick={() => setSelected(s => (s?.name === p.name ? null : p))}
                   aria-pressed={selected?.name === p.name}
                 >
                   {p.name}
@@ -543,7 +347,7 @@ export default function PlacesMap() {
                 <span className="map-place-country">{selected.country}</span>
               </div>
               <p className="map-place-label">
-                {selected.type === 'home'    && <span className="map-red-pen">[ home ] </span>}
+                {selected.type === 'home' && <span className="map-red-pen">[ home ] </span>}
                 {selected.type === 'current' && <span className="map-blue-pen">[ current ] </span>}
                 {selected.type === 'visited' && <span className="map-pencil">[ visited ] </span>}
                 {selected.label}

@@ -20,7 +20,7 @@ const PencilIcon = ({ active }) => (
 const SECTIONS = nav.sections
 const IDS = SECTIONS.map(s => s.id)
 
-export default function Nav() {
+export default function Nav({ path, navigate }) {
   const { theme, toggle } = useTheme()
   const { isHandwriting, toggle: writingToggle } = useWritingMode()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -92,24 +92,52 @@ export default function Nav() {
     <nav className="nav">
       <div className="nav-container">
         <div className="nav-logo">
-          <a href="#hero" onClick={e => handleLinkClick(e, 'hero')} className="nav-logo-link">
+          <a
+            href="/"
+            onClick={e => {
+              e.preventDefault()
+              setMenuOpen(false)
+              if (path === '/' || path === '') {
+                const el = document.getElementById('hero')
+                if (el) el.scrollIntoView()
+              } else {
+                navigate('/')
+              }
+            }}
+            className="nav-logo-link"
+          >
             {nav.logo}<span className="nav-cursor-dot">_</span>
           </a>
         </div>
 
         <ul className="nav-links">
-          {SECTIONS.map(s => (
-            <li key={s.id}>
+          {(path === '/' || path === '') ? (
+            SECTIONS.map(s => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  onClick={e => handleLinkClick(e, s.id)}
+                  className={`nav-link${activeId === s.id ? ' nav-link-active' : ''}`}
+                  aria-current={activeId === s.id ? 'true' : undefined}
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))
+          ) : (
+            <li>
               <a
-                href={`#${s.id}`}
-                onClick={e => handleLinkClick(e, s.id)}
-                className={`nav-link${activeId === s.id ? ' nav-link-active' : ''}`}
-                aria-current={activeId === s.id ? 'true' : undefined}
+                href="/"
+                onClick={e => {
+                  e.preventDefault()
+                  navigate('/')
+                }}
+                className="nav-link"
               >
-                {s.label}
+                Home
               </a>
             </li>
-          ))}
+          )}
         </ul>
 
         <div className="nav-right">
@@ -157,18 +185,35 @@ export default function Nav() {
 
       <div ref={drawerRef} className={`nav-drawer${menuOpen ? ' nav-drawer-open' : ''}`}>
         <ul className="nav-drawer-links">
-          {SECTIONS.map(s => (
-            <li key={s.id}>
+          {(path === '/' || path === '') ? (
+            SECTIONS.map(s => (
+              <li key={s.id}>
+                <a
+                  href={`#${s.id}`}
+                  onClick={e => handleLinkClick(e, s.id)}
+                  className={`nav-drawer-link${activeId === s.id ? ' nav-drawer-active' : ''}`}
+                  tabIndex={menuOpen ? 0 : -1}
+                >
+                  {s.label}
+                </a>
+              </li>
+            ))
+          ) : (
+            <li>
               <a
-                href={`#${s.id}`}
-                onClick={e => handleLinkClick(e, s.id)}
-                className={`nav-drawer-link${activeId === s.id ? ' nav-drawer-active' : ''}`}
+                href="/"
+                onClick={e => {
+                  e.preventDefault()
+                  setMenuOpen(false)
+                  navigate('/')
+                }}
+                className="nav-drawer-link"
                 tabIndex={menuOpen ? 0 : -1}
               >
-                {s.label}
+                Home
               </a>
             </li>
-          ))}
+          )}
         </ul>
       </div>
     </nav>

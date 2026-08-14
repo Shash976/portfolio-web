@@ -1,0 +1,39 @@
+/* NotFound styles
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines.
+*/
+
+.notfound-container {
+  max-width: var(--measure);
+}
+
+.notfound-text {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: var(--line-unit);
+  color: var(--ink-2);
+}
+
+.notfound-text + .notfound-text {
+  margin-top: var(--line-unit);
+}
+
+.notfound-actions {
+  height: var(--line-unit);
+  line-height: var(--line-unit);
+  margin-top: calc(var(--line-unit) * 2);
+}
+
+.notfound-link {
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  color: var(--blue-pen);
+  text-decoration: underline;
+  cursor: pointer;
+  line-height: var(--line-unit);
+}
+
+.notfound-link:hover {
+  color: var(--red-pen);
+}
