@@ -12,5 +12,5 @@ export const previous = {
   eyebrow: 'earlier pages',
   title: 'Previous Work',
   signal: 'decay',
-  order: ['hsi', 'avp', 'cello', 'healthsense', 'sensome', 'fuelcell'],
+  order: ['hsi', 'lig', 'cello', 'healthsense', 'sensome', 'fuelcell'],
 }

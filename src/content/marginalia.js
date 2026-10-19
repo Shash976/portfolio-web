@@ -62,7 +62,7 @@ const prints = [
     id: 'lig-electrode',
     anchor: 'lig',
     tier: 'item',
-    side: 'right',
+    side: 'left',
     src: null,
     alt: 'A laser-induced graphene electrode on PDMS',
     caption: '20x20mm, before strain testing',
