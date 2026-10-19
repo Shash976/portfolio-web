@@ -13,9 +13,9 @@ export const about = {
     'summers and school breaks since 2022 writing software for biosensors. Two ' +
     'papers and a filed patent came out of it.',
 
-    'At Purdue I work on a graphene pulse sensor in the Wu Lab and on music ' +
-    'source separation in the AI for Music VIP. This summer I did RL for chip ' +
-    'design at ParaScalr and model compression at Birla AI Labs.',
+    'At Purdue I work on heart-rate signal processing in the Wu Lab and on ' +
+    'music source separation in the AI for Music VIP. This summer I did RL for ' +
+    'chip design at ParaScalr and model compression at Birla AI Labs.',
   ],
 
   // The facts a reader scans for, lifted out of the prose so nobody has to read
