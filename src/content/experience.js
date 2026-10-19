@@ -17,19 +17,15 @@ export const experience = {
       company: 'Birla AI Labs',
       role: 'Software Engineering Intern',
       date: 'Jul -- Aug 2026',
-      summary:
-        'Compressed time-series foundation models so they need less storage and ' +
-        'memory without forecasting worse.',
+      summary: 'Compressed time-series foundation models to save storage and memory.',
       items: [
-        'Wrote a **PyTorch** pipeline that stores each layer of a forecasting model ' +
-        'at 2 to 16 bits instead of 32, depending on how much shrinking that layer ' +
-        'hurts accuracy.',
+        'Wrote a **PyTorch** pipeline that gives each layer 2 to 16 bits instead ' +
+        'of 32, depending on how much that layer can take.',
 
-        'Shrank **Amazon Chronos-2** about 6x, from 478 MB to 78 MB, while average ' +
-        'error on 29 held-out datasets rose under 1%. The same pipeline cut ' +
-        "**Google's TimesFM-2.5** about 4x.",
+        'Made **Chronos-2** 6x smaller (478 MB to 78 MB) with under 1% more error ' +
+        'on 29 held-out datasets, and **TimesFM-2.5** about 4x smaller.',
       ],
-      pills: ['PyTorch', 'Chronos-2', 'TimesFM', 'Mixed precision', 'GIFT-Eval'],
+      pills: ['PyTorch', 'Chronos-2', 'TimesFM', 'Mixed precision'],
       image: null,
     },
     {
@@ -37,41 +33,30 @@ export const experience = {
       company: 'ParaScalr',
       role: 'Software Engineering Intern',
       date: 'May -- Jun 2026',
-      summary:
-        'Built eda-rl, an open-source tool that uses reinforcement learning to ' +
-        'tune how a chip gets synthesized, placed and routed.',
+      summary: 'Built eda-rl, an open-source RL tool that tunes chip synthesis and place-and-route.',
       items: [
-        '**eda-rl** tunes 27 **Yosys** and **OpenROAD** settings for power, ' +
-        'performance and area. Every candidate gets a 15-second synthesis check, ' +
-        'and only the most promising get the 17-minute full build.',
+        'Tunes 27 **Yosys** and **OpenROAD** settings. Each candidate gets a ' +
+        '15-second check, and only the best get the 17-minute full build.',
 
-        'Caught the agent asking for slower clocks to lower the power OpenROAD ' +
-        'reports. Measuring power at one fixed clock cut the spurious spread ' +
-        'across a controlled 8-build sweep from 46% to 1.4%.',
+        'Caught the agent asking for slower clocks to fake lower power. Fixing the ' +
+        'reward cut that fake power swing from 46% to 1.4%.',
 
-        'Quantized two speech models to INT8: QuartzNet, with word error rate ' +
-        'moving from 4.44% to about 4.5%, and TinyVAD, through a from-scratch C ' +
-        'inference engine on a simulated **PicoRV32 RISC-V** core that matches ' +
-        'TFLite within 3 LSB.',
+        'Quantized two speech models to INT8, one running on a from-scratch C ' +
+        'engine on a simulated **RISC-V** core.',
       ],
+      links: [{ label: 'code', href: 'https://github.com/Shash976/eda-rl' }],
       image: null,
-      pills: ['Python', 'Yosys / OpenROAD', 'Reinforcement learning', 'Docker', 'TFLite / ONNX Runtime'],
+      pills: ['Python', 'Yosys / OpenROAD', 'Reinforcement learning', 'Docker'],
     },
     {
       id: 'sensome',
       company: 'Sensome Innovations',
       role: 'Software Engineering Intern',
       date: 'Dec 2023 -- Jan 2024',
-      summary:
-        'Built the Android app for an agri-tech startup\'s portable pesticide ' +
-        'sensor in Hyderabad.',
+      summary: "Android app for an agri-tech startup's portable pesticide sensor.",
       items: [
-        'Wrote it in **Kotlin** and **Jetpack Compose**: the app finds the ESP32 ' +
-        'sensor over Wi-Fi, graphs readings live, and stores them locally with ' +
-        '**Room**.',
-
-        'Flags readings that exceed the FAO Codex maximum residue limits for each ' +
-        'pesticide.',
+        '**Kotlin** and **Jetpack Compose**. Finds the ESP32 sensor over Wi-Fi, ' +
+        'graphs readings live, and flags pesticide levels above FAO Codex limits.',
       ],
       pills: ['Kotlin', 'Jetpack Compose', 'Room / SQLite', 'ESP32'],
       image: null,

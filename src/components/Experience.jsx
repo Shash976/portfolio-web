@@ -1,6 +1,7 @@
 import Section from './Section'
 import Snapshot from './Snapshot'
 import Rich from './Rich'
+import LinkRow from './LinkRow'
 import { usePrintDisclosure } from './PrintDisclosure'
 import { experience } from '../content/experience'
 
@@ -29,6 +30,7 @@ function Role({ role }) {
               <li className="exp-item" key={i}><Rich text={item} /></li>
             ))}
           </ul>
+          <LinkRow links={role.links} className="exp-links" />
         </div>
         <Snapshot image={role.image} />
         {disc.reveal}

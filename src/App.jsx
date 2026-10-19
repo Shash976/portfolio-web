@@ -9,7 +9,6 @@ import Hero         from './components/Hero'
 import About        from './components/About'
 import Research     from './components/Research'
 import Experience   from './components/Experience'
-import Projects     from './components/Projects'
 import Publications from './components/Publications'
 import Skills       from './components/Skills'
 import Personal     from './components/Personal'
@@ -152,8 +151,11 @@ export default function App() {
               <Research />
               <Divider />
               <Experience />
-              <Divider />
-              <Projects />
+              {/* Built is off: every project in Research and Experience now
+                  carries its own paper and code links, so the cards only
+                  repeated them. Projects.jsx and content/projects.js are kept;
+                  to restore it, re-import Projects, mount it here between two
+                  Dividers, and put its nav entry back. */}
               <Divider />
               <Publications />
               <Divider />

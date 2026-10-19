@@ -1,7 +1,8 @@
 # CLAUDE.md
 
 Shashwat Goel's portfolio. A single ruled sheet of notebook paper on a desk, with
-eight sections written onto it. (Places is unmounted for now -- see below.)
+seven sections written onto it. (Places and Built are unmounted for now --
+see below.)
 
 Vite + React 18. No Tailwind, no CSS modules, no TypeScript, no test runner.
 
@@ -202,10 +203,15 @@ Established 2026-07-30; do not regress them.
   `PlacesMap` in `App.jsx`, mount it between two `Divider`s after `Personal`,
   and put `{ id: 'placesmap', label: 'Places' }` back in `content/site.js`.
   Its pin labels need checking before it goes back up.)
+- Built (`Projects.jsx`, `content/projects.js`) is unmounted the same way.
+  Research projects and Experience roles carry their own `links`
+  (`[{ label, href }]`, rendered by `LinkRow.jsx`), so the Built cards only
+  repeated them. Restore it in `App.jsx` after `Experience` and in
+  `content/site.js` if it comes back for side projects.
 
 ### The nav does not fit
 
-At a 12px label the nine nav links (eight while Places is unmounted), the logo
+At a 12px label the nine nav links (seven while Places and Built are unmounted), the logo
 and the two toggles need about 107px more than an 88px margin either side
 leaves on a 900px sheet. Resolved by
 halving the **right** padding above 1001px only. The left edge is the page's

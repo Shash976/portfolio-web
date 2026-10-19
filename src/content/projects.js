@@ -28,7 +28,7 @@ const items = [
     tech: 'python / pyqt5 / opencv',
     repo: 'https://github.com/Shash976/ECLInterface',
     image: null,
-    desc: 'A standalone Windows app in three tabs: measure a batch of images, train a model on the results, then predict unknown samples. Trained models save to disk for reuse.',
+    desc: 'A Windows app and a Raspberry Pi version that processes camera images in real time. Three tabs: measure images, train a model, predict unknown samples.',
   },
   {
     id: 'healthsense-project',

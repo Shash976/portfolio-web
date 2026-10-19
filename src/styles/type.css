@@ -154,3 +154,14 @@ h2::after {
 /* The outbound-link arrow (ExternalArrow.jsx). 10px tall and baseline-aligned,
    so it sits inside the 36px line box without growing it. */
 .ext-arrow { display: inline; vertical-align: baseline; margin-left: .25em; }
+
+/* Paper / code links under a project or role (LinkRow.jsx). Blue is the link
+   pen everywhere on the page. The underline is an inset shadow, never a
+   border, so the row stays exactly one rule tall. */
+.link-row { gap: 0 1.25rem; }
+.link-row-item {
+  font-family: var(--font-mono); font-size: .75rem; color: var(--blue-pen);
+  text-decoration: none; white-space: nowrap;
+  box-shadow: 0 -1px 0 transparent inset; transition: box-shadow .2s, color .2s;
+}
+.link-row-item:hover { color: var(--ink); box-shadow: 0 -1px 0 currentColor inset; }
