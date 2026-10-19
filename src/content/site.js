@@ -14,7 +14,6 @@ export const nav = {
     { id: 'publications', label: 'Papers' },
     { id: 'skills',       label: 'Tools' },
     { id: 'personal',     label: 'Off Hours' },
-    { id: 'placesmap',    label: 'Places' },
     { id: 'contact',      label: 'Write Back' },
   ],
 }

@@ -5,12 +5,12 @@
 // random third of the skill list would empty them of meaning.
 
 const groups = [
-  { label: 'Languages',    pills: ['Python', 'C', 'Swift', 'TypeScript', 'JavaScript', 'Kotlin', 'Dart', 'Verilog'] },
-  { label: 'ML / AI',      pills: ['PyTorch', 'scikit-learn', 'XGBoost', 'Stable-Baselines3', 'SAC / PPO', 'OpenCV', 'librosa'] },
-  { label: 'Web / Mobile', pills: ['React', 'Next.js', 'FastAPI', 'React Native', 'Expo', 'Flutter', 'D3.js'] },
-  { label: 'Hardware',     pills: ['Arduino', 'ESP32', 'ur-rtde', 'PCB assembly', 'BLE/I2C/SPI', 'LIG fab', 'SolidWorks'] },
+  { label: 'Languages',    pills: ['Python', 'C / C++', 'Swift', 'Kotlin', 'Java', 'SQL', 'JavaScript', 'TypeScript', 'Dart', 'Verilog'] },
+  { label: 'ML / AI',      pills: ['PyTorch', 'scikit-learn', 'Stable-Baselines3', 'SAC / PPO', 'XGBoost', 'OpenCV', 'TFLite', 'ONNX Runtime', 'librosa'] },
+  { label: 'Web / Mobile', pills: ['React', 'React Native', 'Flutter', 'Jetpack Compose', 'FastAPI', 'Next.js', 'D3.js'] },
+  { label: 'Hardware',     pills: ['Arduino', 'ESP32', 'UR5e / ur-rtde', 'LIG fabrication', 'BLE/I2C/SPI', 'SolidWorks'] },
   { label: 'EDA / RTL',    pills: ['OpenROAD (ORFS)', 'Yosys', 'OpenSTA', 'Verilator', 'Optuna'] },
-  { label: 'Tools',        pills: ['visionOS / Xcode', 'Git', 'Linux', 'SQLite', 'LaTeX'] },
+  { label: 'Tools',        pills: ['Git', 'Linux / Bash', 'Docker', 'Azure', 'visionOS / Xcode', 'LaTeX'] },
   { label: 'Learning',     pills: ['CUDA', 'ARIMA / TFT'] },
 ]
 export const skills = {

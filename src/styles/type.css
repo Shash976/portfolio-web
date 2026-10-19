@@ -3,10 +3,15 @@
 */
 
 /* ─── HEADINGS ───────────────────────────────────────────────────────────────
-   h2 uses `display: table` so the marker swipe hugs the words like an
-   inline-block would, without sitting in a line box whose strut descends below
-   it and adds 2px of off-grid height. Every shrink-to-fit heading on this page
-   uses `table` for that reason.
+   h2 is a block with `width: fit-content`, so the marker swipe hugs the words
+   like an inline-block would, without sitting in a line box whose strut
+   descends below it and adds 2px of off-grid height.
+
+   It used to be `display: table`, like .lab-name and .pub-doi-link. That broke
+   once AnimatedText started emitting word gaps as bare text nodes: Chromium
+   drops whitespace-only text between inline children of a table box, so every
+   multi-word heading rendered as one word ("WriteBack", "OffHours"). Headings
+   built from AnimatedText must not be `table`.
    ─────────────────────────────────────────────────────────────────────────── */
 h2 {
   font-family: var(--font-hand);
@@ -15,7 +20,8 @@ h2 {
   line-height: calc(var(--line-unit) * 2);
   color: var(--ink);
   position: relative;
-  display: table;
+  display: block;
+  width: fit-content;
 }
 /* A marker swipe through the lower third of the letters, not a bar underneath
    them. Anchored from the top: the h2 line box is two units tall, so the
@@ -144,3 +150,7 @@ h2::after {
 }
 .tagRed  { color: var(--red-pen);  border-color: var(--red-pen);  }
 .tagBlue { color: var(--blue-pen); border-color: var(--blue-pen); }
+
+/* The outbound-link arrow (ExternalArrow.jsx). 10px tall and baseline-aligned,
+   so it sits inside the 36px line box without growing it. */
+.ext-arrow { display: inline; vertical-align: baseline; margin-left: .25em; }

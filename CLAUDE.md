@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 Shashwat Goel's portfolio. A single ruled sheet of notebook paper on a desk, with
-nine sections written onto it.
+eight sections written onto it. (Places is unmounted for now -- see below.)
 
 Vite + React 18. No Tailwind, no CSS modules, no TypeScript, no test runner.
 
@@ -35,8 +35,12 @@ any layout CSS.
    absolutely positioned `::after`, and card frames from
    `box-shadow: 0 0 0 1px`. See `.exp-card`, `.pub-item`, `.personal-card`.
 2. **`display: inline-block` on a shrink-to-fit heading.** The parent's line-box
-   strut descends below the element and adds ~2px. Use `display: table`. This is
-   why `h2`, `.lab-name` and `.pub-doi-link` are all `table`.
+   strut descends below the element and adds ~2px. Use `display: table`
+   (`.lab-name`, `.pub-doi-link`) or `display: block; width: fit-content`
+   (`h2`). **Never `table` on anything rendered through `AnimatedText`:**
+   Chromium drops whitespace-only text nodes between inline children of a
+   table box, so the word gaps vanish and "Write Back" renders as "WriteBack".
+   That shipped unnoticed from July to October 2026.
 3. **Caveat's content area is ~2.1em.** A Caveat element above ~17px inside a
    36px line box overflows it by ~1px. Pin those rows with an explicit `height`.
 4. **Baseline-aligned flex rows with mixed font sizes** grow past 36px. Pin the
@@ -111,6 +115,14 @@ that.
 
 ---
 
+## Facts
+
+Every claim on the page -- dates, numbers, titles, who did what -- comes from
+the Profile & Facts Vault in Shashwat's Notion (Adulting -> Profile & Facts
+Vault). If a sentence is not supported there, it does not go on the page; ask
+instead. The vault records corrections that override older wording, e.g. the
+ParaScalr accelerator RTL was not his design and "taped out" is not accurate.
+
 ## Where things live
 
 Three separate things, three separate places. If you find yourself opening a
@@ -151,9 +163,9 @@ Identity and handles are in `src/config.js`.
 - **Never a bare `<img>`.** Use `src/components/Snapshot.jsx`, which keeps the
   frame on the 36px grid and removes itself if the file is missing. Every image
   on this site is optional and additive; none is configured by default.
-- **Red and blue pen mean something.** Blue is the second pen; red is the
-  correction pen and always carries meaning -- "published", "patent filed",
-  "this is the point". Never decorative.
+- **Red and blue pen mean something.** On a tag, blue is "published" and red
+  is "patent filed". In prose, red is the correction pen -- "this is the
+  point". Neither is ever decorative.
 - **No section numbering.** The sections are not a sequence. They carry a signal
   glyph instead (`src/components/SignalGlyph.jsx`).
 - **Live data stays honest.** A card with no data says why and links to the real
@@ -185,12 +197,17 @@ Established 2026-07-30; do not regress them.
   no offset maths, and no `behavior` argument, so it defers to the CSS
   `scroll-behavior` that is already gated on `prefers-reduced-motion`.
 - The Places canvas is `aria-hidden` decoration. The button list under it is the
-  real control, and must stay.
+  real control, and must stay. (Places is currently unmounted: `PlacesMap.jsx`
+  and `content/places.js` are kept untouched. To restore it, re-import
+  `PlacesMap` in `App.jsx`, mount it between two `Divider`s after `Personal`,
+  and put `{ id: 'placesmap', label: 'Places' }` back in `content/site.js`.
+  Its pin labels need checking before it goes back up.)
 
 ### The nav does not fit
 
-At a 12px label the nine nav links, the logo and the two toggles need about
-107px more than an 88px margin either side leaves on a 900px sheet. Resolved by
+At a 12px label the nine nav links (eight while Places is unmounted), the logo
+and the two toggles need about 107px more than an 88px margin either side
+leaves on a 900px sheet. Resolved by
 halving the **right** padding above 1001px only. The left edge is the page's
 spine -- the logo, the rules, the dividers and every heading resolve from it --
 so it never moves. Current slack is 44px; if you add a nav item or lengthen a

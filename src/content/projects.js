@@ -3,42 +3,41 @@
 // Every entry may carry an `image` -- see Snapshot.jsx. Set one and it appears
 // as a taped-in print at the top of the card; leave it null and the card closes
 // up around the text.
+//
+// `repo` is optional: a full URL. The card shows it as a link without the
+// scheme.
 
-// Projects is the artifact view: what exists, what it runs on, what state it is
-// in. Research covers why each one was worth building -- these descriptions must
-// not repeat that, or a reader meets the same four things twice.
+// Projects is the code view: what you can go and look at, what it runs on, and
+// how it is put together. Research and Experience cover why each one was worth
+// building and what came out of it -- these descriptions must not repeat that,
+// or a reader meets the same thing twice.
 const items = [
   {
-    id: 'avp-project',
-    title: 'Vision Pro Biometrics Pipeline',
-    status: 'In progress',
-    tech: 'swift / visionos / xcode',
+    id: 'eda-rl-project',
+    title: 'eda-rl',
+    status: 'Open source',
+    tech: 'python / openroad / docker',
+    repo: 'https://github.com/Shash976/eda-rl',
     image: null,
-    desc: 'Trial runner, stimulus timing and event log. Runs on device and exports NDJSON that lines up with an external biosensor stream.',
+    desc: 'A command-line tool with doctor, optimize, report and dashboard commands. Campaigns can resume and run builds in parallel, and the doctor command catches broken tool setups before a multi-hour run starts.',
   },
   {
-    id: 'cello-bowing',
-    title: 'Robotic Cello Bowing Agent',
-    status: 'In progress',
-    tech: 'python / pytorch / ur-rtde',
-    image: null,
-    desc: 'Training environment, reward shaping and a deployment path from simulation onto the physical UR5e arm.',
-  },
-  {
-    id: 'eclstat-imaging',
+    id: 'eclstat-project',
     title: 'ECLStat',
     status: 'Published, patent filed',
-    tech: 'python / qt / opencv',
+    tech: 'python / pyqt5 / opencv',
+    repo: 'https://github.com/Shash976/ECLInterface',
     image: null,
-    desc: 'Desktop application, a Raspberry Pi capture rig and a printed enclosure. Ships as one instrument rather than a script.',
+    desc: 'A standalone Windows app in three tabs: measure a batch of images, train a model on the results, then predict unknown samples. Trained models save to disk for reuse.',
   },
   {
-    id: 'healthsense-potentiostat',
+    id: 'healthsense-project',
     title: 'HealthSense',
-    status: 'Complete',
-    tech: 'arduino / flutter / custom pcb',
+    status: 'Under review',
+    tech: 'arduino / flutter / dart',
+    repo: 'https://github.com/Shash976/health-sense',
     image: null,
-    desc: 'Handheld potentiostat: board, firmware, touchscreen interface and a phone app that talks to it over WiFi.',
+    desc: 'Firmware for an Arduino Nano 33 IoT with a touchscreen, and a Flutter app for Android, iOS and Windows that talks to it over local Wi-Fi.',
   },
 ]
 

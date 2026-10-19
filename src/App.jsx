@@ -13,7 +13,6 @@ import Projects     from './components/Projects'
 import Publications from './components/Publications'
 import Skills       from './components/Skills'
 import Personal     from './components/Personal'
-import PlacesMap    from './components/PlacesMap'
 import Contact      from './components/Contact'
 import Footer       from './components/Footer'
 import Privacy      from './components/Privacy'
@@ -161,8 +160,9 @@ export default function App() {
               <Skills />
               <Divider />
               <Personal />
-              <Divider />
-              <PlacesMap />
+              {/* Places is off for now. PlacesMap.jsx and content/places.js are
+                  kept as they were; to bring it back, re-import PlacesMap, mount
+                  it here between two Dividers, and restore its nav entry. */}
               <Divider />
               <Contact />
             </>

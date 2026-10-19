@@ -1,6 +1,7 @@
 import Section from './Section'
 import Snapshot from './Snapshot'
 import Rich from './Rich'
+import ExternalArrow from './ExternalArrow'
 import { usePrintDisclosure } from './PrintDisclosure'
 import { projects } from '../content/projects'
 
@@ -23,6 +24,13 @@ function ProjectCard({ p }) {
       <h3 className="proj-title" {...disc.anchorProps}>{disc.heading(p.title)}</h3>
       <p className="proj-tech">{p.tech}</p>
       <p className="proj-desc"><Rich text={p.desc} /></p>
+      {p.repo && (
+        <p className="proj-link-row">
+          <a href={p.repo} target="_blank" rel="noopener noreferrer" className="proj-link">
+            {p.repo.replace(/^https?:\/\//, '')}<ExternalArrow />
+          </a>
+        </p>
+      )}
       {disc.reveal}
     </article>
   )

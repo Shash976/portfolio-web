@@ -44,3 +44,17 @@
    already a whole number of rules tall (frame + caption), so it needs no margin
    of its own -- half a unit here would drag every section below off the grid. */
 .proj-snap .snap { width: 100%; max-width: none; margin-top: 0; }
+
+/* The repo link under a card. One rule tall, like .pub-doi-link: an inset
+   shadow for the hover underline, never a border. The row clips rather than
+   wraps, so a long URL can never make the card two rules taller. */
+.proj-link-row {
+  line-height: var(--line-unit); height: var(--line-unit); margin: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.proj-link {
+  font-family: var(--font-mono); font-size: .75rem; color: var(--blue-pen);
+  text-decoration: none;
+  box-shadow: 0 -1px 0 transparent inset; transition: box-shadow .2s, color .2s;
+}
+.proj-link:hover { color: var(--ink); box-shadow: 0 -1px 0 currentColor inset; }

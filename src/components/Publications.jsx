@@ -1,4 +1,5 @@
 import Section from './Section'
+import ExternalArrow from './ExternalArrow'
 import { publications } from '../content/publications'
 
 /** Content lives in src/content/publications.js. Styles in components/publications.css. */
@@ -27,7 +28,7 @@ export default function Publications() {
               </p>
               {pub.doi && (
                 <a href={pub.doi} target="_blank" rel="noopener noreferrer" className="pub-doi-link">
-                  {pub.doiLabel} &nearr;
+                  {pub.doiLabel} <ExternalArrow />
                 </a>
               )}
             </div>

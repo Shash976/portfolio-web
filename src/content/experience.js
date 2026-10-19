@@ -2,6 +2,10 @@
 //
 // Every entry may carry an `image` -- see Snapshot.jsx for the shape. Leave it
 // out and the text takes the full width.
+//
+// Newest first. Dates and numbers are checked against the Profile & Facts Vault
+// in Notion; ParaScalr ran May to Jun 2026 and Birla AI Labs Jul to Aug 2026,
+// with no overlap.
 export const experience = {
   eyebrow: 'paid to ship it',
   title: 'Experience',
@@ -9,70 +13,67 @@ export const experience = {
 
   roles: [
     {
+      id: 'birlaai',
+      company: 'Birla AI Labs',
+      role: 'Software Engineering Intern',
+      date: 'Jul -- Aug 2026',
+      summary:
+        'Compressed time-series foundation models so they need less storage and ' +
+        'memory without forecasting worse.',
+      items: [
+        'Wrote a **PyTorch** pipeline that stores each layer of a forecasting model ' +
+        'at 2 to 16 bits instead of 32, depending on how much shrinking that layer ' +
+        'hurts accuracy.',
+
+        'Shrank **Amazon Chronos-2** about 6x, from 478 MB to 78 MB, while average ' +
+        'error on 29 held-out datasets rose under 1%. The same pipeline cut ' +
+        "**Google's TimesFM-2.5** about 4x.",
+      ],
+      pills: ['PyTorch', 'Chronos-2', 'TimesFM', 'Mixed precision', 'GIFT-Eval'],
+      image: null,
+    },
+    {
       id: 'parascalr',
       company: 'ParaScalr',
       role: 'Software Engineering Intern',
-      date: 'May 2026 -- Aug 2026',
+      date: 'May -- Jun 2026',
       summary:
-        'Built an end-to-end EDA design-space-optimization framework and taped out a ' +
-        'custom hardware accelerator for on-device voice activity detection.',
+        'Built eda-rl, an open-source tool that uses reinforcement learning to ' +
+        'tune how a chip gets synthesized, placed and routed.',
       items: [
-        'Open-sourced **eda-rl**, a multi-fidelity RL environment that walks chip ' +
-        'flow-configs through progressively expensive evaluation gates (static check ' +
-        'to synthesis proxy to full RTL-to-GDS build), with a contextual-bandit ' +
-        'promotion policy trading evaluation cost against expected reward.',
+        '**eda-rl** tunes 27 **Yosys** and **OpenROAD** settings for power, ' +
+        'performance and area. Every candidate gets a 15-second synthesis check, ' +
+        'and only the most promising get the 17-minute full build.',
 
-        'Designed and taped out a custom **INT8 MAC accelerator** in **Verilog**, ' +
-        'verified bit-exact against a golden model via Verilator, achieving a ' +
-        '**182 to 240x inference speedup** over a RISC-V software baseline and ' +
-        'closing timing on Nangate45 (269 MHz) and ASAP7 (509 MHz) through the ' +
-        'OpenROAD-flow-scripts ASIC flow.',
+        'Caught the agent asking for slower clocks to lower the power OpenROAD ' +
+        'reports. Measuring power at one fixed clock cut the spurious spread ' +
+        'across a controlled 8-build sweep from 46% to 1.4%.',
 
-        'Quantized a TinyVAD voice-activity-detection model to INT8 and hand-wrote a ' +
-        'from-scratch C inference engine to run it bare-metal on a simulated ' +
-        '**PicoRV32 RISC-V** core.',
+        'Quantized two speech models to INT8: QuartzNet, with word error rate ' +
+        'moving from 4.44% to about 4.5%, and TinyVAD, through a from-scratch C ' +
+        'inference engine on a simulated **PicoRV32 RISC-V** core that matches ' +
+        'TFLite within 3 LSB.',
       ],
       image: null,
-      pills: ['Verilog', 'OpenROAD / Yosys / OpenSTA', 'Reinforcement Learning', 'RISC-V', 'Verilator'],
-    },
-    {
-      id: 'birlaai',
-      company: 'BirlaAI',
-      role: 'Software Engineering Intern',
-      date: 'Summer 2026 -- Active',
-      summary:
-        'Working on inference-time optimization for Time Series Foundation Models ' +
-        'applied to enterprise data.',
-      items: [
-        'Optimizing inference for Time Series Foundation Models, including ' +
-        '**Amazon Chronos 2**, for enterprise data use cases.',
-      ],
-      pills: ['Time Series Foundation Models', 'Inference Optimization'],
-      image: null,
+      pills: ['Python', 'Yosys / OpenROAD', 'Reinforcement learning', 'Docker', 'TFLite / ONNX Runtime'],
     },
     {
       id: 'sensome',
       company: 'Sensome Innovations',
       role: 'Software Engineering Intern',
-      date: 'May -- Jul 2024',
+      date: 'Dec 2023 -- Jan 2024',
       summary:
-        'Built the Android app for a portable electrochemical pesticide detection ' +
-        'system, taking raw ESP32 voltage readings through to a chart a field user ' +
-        'can act on.',
+        'Built the Android app for an agri-tech startup\'s portable pesticide ' +
+        'sensor in Hyderabad.',
       items: [
-        'Built a responsive Android application using **Kotlin** and **Jetpack ' +
-        'Compose** featuring ESP32 WiFi auto-discovery, real-time voltage graphing, ' +
-        'and 3-point on-device calibration with R² validation metrics.',
+        'Wrote it in **Kotlin** and **Jetpack Compose**: the app finds the ESP32 ' +
+        'sensor over Wi-Fi, graphs readings live, and stores them locally with ' +
+        '**Room**.',
 
-        'Parsed the FAO Codex pesticide database using **GSON** to implement ' +
-        'localized Maximum Residue Limit (MRL) warning triggers, complete with ' +
-        'colour-coded feedback screens.',
-
-        'Structured local storage with **Room DB** across 5 relational tables, ' +
-        'incorporating linear regression mapping for chemical concentrations, ' +
-        '**Vico charting**, and multi-format CSV/JSON export.',
+        'Flags readings that exceed the FAO Codex maximum residue limits for each ' +
+        'pesticide.',
       ],
-      pills: ['Kotlin', 'Jetpack Compose', 'Android SDK', 'Room Database', 'ESP32 Interfacing', 'Vico Charting'],
+      pills: ['Kotlin', 'Jetpack Compose', 'Room / SQLite', 'ESP32'],
       image: null,
     },
   ],
