@@ -54,7 +54,8 @@ export default function Experience() {
       signal={experience.signal}
       title={experience.title}
     >
-      {experience.roles.map(role => <Role key={role.id} role={role} />)}
+      {/* Only featured roles here; the rest are rows in Previous Work. */}
+      {experience.roles.filter(r => r.featured).map(role => <Role key={role.id} role={role} />)}
     </Section>
   )
 }

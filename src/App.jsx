@@ -9,6 +9,7 @@ import Hero         from './components/Hero'
 import About        from './components/About'
 import Research     from './components/Research'
 import Experience   from './components/Experience'
+import PreviousWork from './components/PreviousWork'
 import Publications from './components/Publications'
 import Skills       from './components/Skills'
 import Personal     from './components/Personal'
@@ -151,6 +152,8 @@ export default function App() {
               <Research />
               <Divider />
               <Experience />
+              <Divider />
+              <PreviousWork />
               {/* Built is off: every project in Research and Experience now
                   carries its own paper and code links, so the cards only
                   repeated them. Projects.jsx and content/projects.js are kept;

@@ -1,8 +1,14 @@
 # CLAUDE.md
 
 Shashwat Goel's portfolio. A single ruled sheet of notebook paper on a desk, with
-seven sections written onto it. (Places and Built are unmounted for now --
+eight sections written onto it. (Places and Built are unmounted for now --
 see below.)
+
+**Featured vs. Previous Work.** Research and Experience show only items with
+`featured: true`. Every other project and role is a one-line row in Previous
+Work (`PreviousWork.jsx`), built from that item's `brief` and `when` (or
+`date`). Items live in one place each; moving one is a flag change. Row order
+is `order` in `content/previous.js`.
 
 Vite + React 18. No Tailwind, no CSS modules, no TypeScript, no test runner.
 
@@ -211,7 +217,8 @@ Established 2026-07-30; do not regress them.
 
 ### The nav does not fit
 
-At a 12px label the nine nav links (seven while Places and Built are unmounted), the logo
+At a 12px label the nine nav links (eight right now: Places and Built are unmounted, Previous
+Work was added), the logo
 and the two toggles need about 107px more than an 88px margin either side
 leaves on a 900px sheet. Resolved by
 halving the **right** padding above 1001px only. The left edge is the page's

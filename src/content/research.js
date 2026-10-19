@@ -14,6 +14,11 @@ const PAPER_FUELCELL = 'https://doi.org/10.1177/09544089221142427'
 
 // `links` is optional: [{ label, href }], shown under the description. Only
 // links that exist -- a project with no paper and no public repo has none.
+//
+// `featured: true` puts a project here, in full. Everything else goes to
+// Previous Work as one short row, which reads `when` and `brief` -- so a
+// project without `featured` needs both. A lab with no featured project is
+// left out of this section entirely.
 const labs = [
   {
     id: 'wu-lab',
@@ -23,6 +28,7 @@ const labs = [
     projects: [
       {
         id: 'lig',
+        featured: true,
         name: 'Stretchable Graphene Pulse Sensor',
         accent: 'plain',
         desc: 'A pulse sensor made from laser-induced graphene, meant to avoid the skin-tone and ambient-light problems of optical sensors. I developed the hydroxy-PDMS layer that lets the brittle graphene stretch and stick to skin. Poster at Purdue\'s Spring 2026 research expo.',
@@ -30,6 +36,8 @@ const labs = [
       },
       {
         id: 'avp',
+        when: 'Spring 2026',
+        brief: 'A visionOS app that times pinch responses while wearables log heart rate. Tested with three participants.',
         name: 'Apple Vision Pro Reaction-Time App',
         accent: 'plain',
         desc: 'Spring 2026. visionOS hides raw gaze data, so the app uses gaze as the pointer and a pinch as the click, timing each response while wearables log heart rate. Tested with three participants.',
@@ -45,6 +53,7 @@ const labs = [
     projects: [
       {
         id: 'demucs',
+        featured: true,
         name: 'Evaluating Music Source Separation',
         accent: 'plain',
         desc: 'A pipeline that scores separated stems against MUSDB18. It showed the 6-stem Demucs model\'s stems add back to the mix about 8 dB worse than the 4-stem model\'s, and caught a DC-offset bug in Demucs\'s own CLI.',
@@ -52,6 +61,8 @@ const labs = [
       },
       {
         id: 'cello',
+        when: 'Spring 2026',
+        brief: 'A Soft Actor-Critic policy that bowed a cello on a real UR5e arm, better than the hand-coded motion it replaced.',
         name: 'Robotic Cello Bowing (UR5e)',
         accent: 'plain',
         desc: 'Spring 2026. A Soft Actor-Critic policy for bow force and position on a UR5e arm, rewarded by a classifier listening to the note. Trained on the real arm, and it beat the hand-coded bowing.',
@@ -67,6 +78,7 @@ const labs = [
     projects: [
       {
         id: 'eclstat',
+        featured: true,
         name: 'ECLStat',
         accent: 'red',
         desc: 'Finds the region of interest in electrochemiluminescence images with OpenCV and predicts analyte concentration with scikit-learn. Runs on Windows and on a Raspberry Pi, which processes images in real time. Matched manual ImageJ within 1% across 300 images.',
@@ -75,6 +87,8 @@ const labs = [
       },
       {
         id: 'healthsense',
+        when: 'Nov 2024 -- Jun 2025',
+        brief: 'Firmware and a Flutter app for a wireless potentiostat that closely matched a benchtop instrument. Submitted to IEEE Embedded Systems Letters.',
         name: 'HealthSense Portable Potentiostat',
         accent: 'plain',
         desc: 'A wireless potentiostat led by a PhD researcher. I wrote the Arduino firmware and the Flutter app, which does calibration and concentration on the phone. Readings closely matched a benchtop instrument. Submitted to IEEE Embedded Systems Letters.',
@@ -83,6 +97,8 @@ const labs = [
       },
       {
         id: 'hsi',
+        when: 'Summer 2026',
+        brief: 'Finding defects in silicon wafers from hyperspectral scans with PCA and K-Means.',
         name: 'Wafer Defects from Hyperspectral Images',
         accent: 'plain',
         desc: 'Summer 2026. Finding defects in silicon wafers from hyperspectral scans with PCA and K-Means. Six wafers was too little data for deep learning.',
@@ -90,6 +106,8 @@ const labs = [
       },
       {
         id: 'fuelcell',
+        when: '2022',
+        brief: 'Design of experiments to optimize a paper-based microfluidic fuel cell and a microbial fuel cell.',
         name: 'Fuel Cells by Design of Experiments',
         accent: 'plain',
         desc: 'Design-of-experiments methods used to optimize a paper-based microfluidic fuel cell and a microbial fuel cell.',

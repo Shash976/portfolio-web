@@ -1,0 +1,39 @@
+/* Previous Work
+   Edit this file to change how the Previous Work rows look. Tokens (colour,
+   font, the 36px grid) live in src/theme.js; the copy lives in
+   src/content/research.js and experience.js (see content/previous.js).
+
+   HARD RULE: any height this file adds to the page flow must be a whole
+   multiple of --line-unit, or text below it stops sitting on the ruled
+   lines. No 1px borders in the flow, no fractional padding, no row-gap on
+   wrapping rows. See CLAUDE.md.
+*/
+
+.prev-list { display: flex; flex-direction: column; }
+.prev-item { position: relative; max-width: var(--measure); }
+.prev-item + .prev-item { margin-top: var(--line-unit); }
+
+/* Name and meta share a line when they fit and wrap when they do not. Both are
+   pinned to one rule and the row is centred, so a wrap adds exactly one rule:
+   the name is Caveat above 17px (trap 3) and the two sizes would otherwise
+   grow a baseline-aligned row past 36px (trap 4). */
+.prev-head {
+  display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: 1rem; row-gap: 0;
+}
+.prev-name {
+  font-family: var(--font-hand); font-size: 1.22rem; font-weight: 600;
+  color: var(--ink); margin: 0;
+  height: var(--line-unit); line-height: var(--line-unit);
+}
+.prev-meta {
+  font-family: var(--font-mono); font-size: .75rem;
+  text-transform: uppercase; letter-spacing: .05em; color: var(--pencil);
+  line-height: var(--line-unit);
+  /* Not pinned: on a phone a long meta wraps, and each wrapped line is
+     exactly one rule because it is a .75rem font in a 36px line box. */
+}
+.prev-brief {
+  font-family: var(--font-body); font-size: 1rem;
+  line-height: var(--line-unit); color: var(--ink-2); margin: 0;
+}

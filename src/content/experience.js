@@ -3,6 +3,9 @@
 // Every entry may carry an `image` -- see Snapshot.jsx for the shape. Leave it
 // out and the text takes the full width.
 //
+// `featured: true` shows a role here in full. Any other role goes to Previous
+// Work as one row, using `brief` and `date`.
+//
 // Newest first. Dates and numbers are checked against the Profile & Facts Vault
 // in Notion; ParaScalr ran May to Jun 2026 and Birla AI Labs Jul to Aug 2026,
 // with no overlap.
@@ -14,6 +17,7 @@ export const experience = {
   roles: [
     {
       id: 'birlaai',
+      featured: true,
       company: 'Birla AI Labs',
       role: 'Software Engineering Intern',
       date: 'Jul -- Aug 2026',
@@ -30,6 +34,7 @@ export const experience = {
     },
     {
       id: 'parascalr',
+      featured: true,
       company: 'ParaScalr',
       role: 'Software Engineering Intern',
       date: 'May -- Jun 2026',
@@ -50,6 +55,7 @@ export const experience = {
     },
     {
       id: 'sensome',
+      brief: 'A Kotlin Android app that pairs with an ESP32 pesticide sensor over Wi-Fi.',
       company: 'Sensome Innovations',
       role: 'Software Engineering Intern',
       date: 'Dec 2023 -- Jan 2024',
