@@ -25,10 +25,10 @@ below.
 ## The one rule that matters
 
 **Every block-level height in the page flow must be a whole multiple of
-`--line-unit` (36px).**
+`--line-unit` (28px).**
 
 The ruled lines are painted on `.notebookPage` as a repeating gradient. They do
-not know what the text is doing. If any element in the flow is 37px tall, every
+not know what the text is doing. If any element in the flow is 29px tall, every
 line of copy below it sits 1px off its rule, and the error accumulates down the
 page. Before July 2026 the drift reached 16px by mid-page.
 
@@ -48,9 +48,9 @@ any layout CSS.
    Chromium drops whitespace-only text nodes between inline children of a
    table box, so the word gaps vanish and "Write Back" renders as "WriteBack".
    That shipped unnoticed from July to October 2026.
-3. **Caveat's content area is ~2.1em.** A Caveat element above ~17px inside a
-   36px line box overflows it by ~1px. Pin those rows with an explicit `height`.
-4. **Baseline-aligned flex rows with mixed font sizes** grow past 36px. Pin the
+3. **Caveat's content area is ~2.1em.** A Caveat element above ~13px inside a
+   28px line box overflows it. Pin those rows with an explicit `height`.
+4. **Baseline-aligned flex rows with mixed font sizes** grow past 28px. Pin the
    height or use `align-items: center`. See `.eyebrow-row`, `.about-card-row`.
 
 ### Where growth is free
@@ -61,9 +61,9 @@ Three places are exempt because their height does not follow their content:
 - **`.loader`** -- `position: fixed`, outside the flow entirely. (Unmounted
   since October 2026: the hero writes the name in place instead. `Loader.jsx`
   is kept.)
-- **`.personal-grid`** -- `grid-auto-rows: calc(var(--line-unit) * 7)`, so the
-  cassette internals (the only rows on the page not on a 36px line-height) cannot
-  reach the ruling.
+- **`.personal-grid`** -- `grid-auto-rows: calc(var(--line-unit) * 9)`, so the
+  cassette internals (the only rows on the page not on a 28px line-height) cannot
+  reach the ruling. 9 units is 252px, the same cell the old 7 x 36 gave.
 
 ---
 
@@ -79,13 +79,15 @@ worth sweeping the five widths by hand before a merge.
 
 ### 1. Structural -- this is the real gate
 
-Every direct child of the sheet, modulo 36. **Must return `[]` at every width.**
+Every direct child of the sheet, modulo the line unit. **Must return `[]` at
+every width.**
 
 ```js
-[...document.querySelector('.notebookPage').children]
+(U => [...document.querySelector('.notebookPage').children]
   .map(c => ({ cls: String(c.className), h: +c.getBoundingClientRect().height.toFixed(2),
-               mod: +(c.getBoundingClientRect().height % 36).toFixed(2) }))
-  .filter(o => o.mod > 0.5 && o.mod < 35.5)
+               mod: +(c.getBoundingClientRect().height % U).toFixed(2) }))
+  .filter(o => o.mod > 0.5 && o.mod < U - 0.5)
+)(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--line-unit')))
 ```
 
 ### 2. Baseline deltas -- a consistency check, not a pass/fail
@@ -115,11 +117,21 @@ How far each prose block's first baseline sits from the nearest rule.
 })()
 ```
 
-**Current readings, measured 2026-10-20 at 1440px (identical on `main` and
-after the restraint pass):** `.hero-paragraph` and `.about-text` read **`-4`**,
-`.lab-project-desc` and `.pub-citation` read **`-4.57`**, and `.exp-summary`
-reads **`0.11`** -- the one outlier, and worth a look. (`.proj-desc` and
-`.map-intro` are unmounted.) The July readings of `5` / `-5` no longer hold.
+**Current readings, measured 2026-10-20 at 1440px on the 28px rule:**
+`.hero-paragraph` and `.about-text` read **`-4`**, `.lab-project-desc`,
+`.pub-citation` read **`-4.57`**. (`.proj-desc` and `.map-intro` are
+unmounted.) The same pattern held on the old 36px rule.
+
+Two things make this check lie, so control for both before trusting a number:
+
+- **`.reveal` transitions.** A section that has not finished sliding in sits
+  10px low. If the pane is in the background the transition never runs. Inject
+  `*{transition:none!important}` before measuring.
+- **Tilted cards.** `.exp-summary` sits inside a rotated `.exp-card`, so its
+  reading depends on the tilt (about `0.2`; with the card's `transform` set to
+  `none` it reads `-4.57` like the rest). That is not drift: the tilted cards
+  have their own `--paper-2` surface precisely so no rule runs under tilted
+  text.
 
 Record what it prints, do not chase a target. The number is not meant to be
 zero -- `grid.baselineIntoBlock` in `src/theme.js` is a measured property of
@@ -190,7 +202,7 @@ Three voices, each with one job. Keep them apart.
 - **No em-dashes in rendered text.** Use `--` or nothing.
 - **No Tailwind. No CSS modules.**
 - **Never a bare `<img>`.** Use `src/components/Snapshot.jsx`, which keeps the
-  frame on the 36px grid and removes itself if the file is missing. Every image
+  frame on the 28px grid and removes itself if the file is missing. Every image
   on this site is optional and additive; none is configured by default.
 - **Red and blue pen mean something.** On a tag, blue is "published" and red
   is "patent filed". In prose, red is the correction pen -- "this is the

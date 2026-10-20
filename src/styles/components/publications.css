@@ -1,5 +1,5 @@
 /* Publications list
-   Edit this file to change how publications list looks. Tokens (colour, font, the 36px
+   Edit this file to change how publications list looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/publications.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole

@@ -1,5 +1,5 @@
 /* Research and lab blocks
-   Edit this file to change how research and lab blocks looks. Tokens (colour, font, the 36px
+   Edit this file to change how research and lab blocks looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/research.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole

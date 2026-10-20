@@ -1,6 +1,6 @@
 /* The handwritten name
    Edit this file to change how the written name looks. Tokens (colour, font, the
-   36px grid) live in src/theme.js; the artwork is src/assets/handwriting/name.svg.
+   28px grid) live in src/theme.js; the artwork is src/assets/handwriting/name.svg.
 
    HARD RULE: any height this file adds to the page flow must be a whole
    multiple of --line-unit, or text below it stops sitting on the ruled

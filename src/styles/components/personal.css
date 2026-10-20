@@ -1,5 +1,5 @@
 /* Off-hours cards
-   Edit this file to change how off-hours cards looks. Tokens (colour, font, the 36px
+   Edit this file to change how off-hours cards looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/personal.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole
@@ -10,10 +10,11 @@
 
 .personal-grid {
   display: grid; grid-template-columns: repeat(2, 1fr);
-  grid-auto-rows: calc(var(--line-unit) * 7);
+  grid-auto-rows: calc(var(--line-unit) * 9);
   gap: var(--line-unit) 1.5rem;
 }
 .personal-card {
+  background: var(--paper-2);  /* own surface: see .exp-card */
   padding: 0 1.25rem calc(var(--line-unit) * .5);
   box-shadow: 0 0 0 1px var(--bd);
   border-radius: 3px;
@@ -126,7 +127,7 @@
   box-shadow: inset 0 0 10px rgba(28,25,23,.05);
 }
 /* The only rows on the page whose height is not a line-unit. They are safe to
-   grow because .personal-grid pins its rows at grid-auto-rows: 7 units -- the
+   grow because .personal-grid pins its rows at grid-auto-rows: 9 units -- the
    cell height does not follow its content, so nothing here can reach the
    ruling. margin trimmed to keep the cassette inside that cell. */
 .cassette-header { width: 100%; display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); line-height: 1; margin-bottom: 2px; }

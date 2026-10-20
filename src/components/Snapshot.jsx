@@ -9,7 +9,7 @@ import { useState } from 'react'
  *     src:     '/images/eclstat.jpg',   // put the file in public/images/
  *     alt:     'The ECLStat capture rig on a bench',
  *     caption: 'the rig, mid-calibration',   // optional
- *     units:   5,        // optional — frame height in 36px rules, default 5
+ *     units:   5,        // optional — frame height in 28px rules, default 5
  *     tilt:    -1.1,     // optional — degrees, default -1.1
  *   }
  *

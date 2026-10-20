@@ -156,7 +156,7 @@ h2::after {
 .tagBlue { color: var(--blue-pen); border-color: var(--blue-pen); }
 
 /* The outbound-link arrow (ExternalArrow.jsx). 10px tall and baseline-aligned,
-   so it sits inside the 36px line box without growing it. */
+   so it sits inside the 28px line box without growing it. */
 .ext-arrow { display: inline; vertical-align: baseline; margin-left: .25em; }
 
 /* Paper / code links under a project or role (LinkRow.jsx). Blue is the link

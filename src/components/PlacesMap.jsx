@@ -289,7 +289,7 @@ export default function PlacesMap() {
           </ComposableMap>
 
           {/* Absolutely positioned inside a fixed-height frame, so these cost
-              the 36px grid nothing. */}
+              the 28px grid nothing. */}
           <div className="map-zoom">
             <button type="button" className="map-zoom-btn" aria-label={places.controls.zoomIn}
                     onClick={() => zoomBy(1.8)}>

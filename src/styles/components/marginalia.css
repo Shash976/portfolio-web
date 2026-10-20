@@ -1,6 +1,6 @@
 /* The desk margin: prints taped either side of the sheet, threaded to the page.
    Edit this file to change how the margin prints look. Tokens (colour, font, the
-   36px grid, the print width and the cutoff) live in src/theme.js; the prints
+   28px grid, the print width and the cutoff) live in src/theme.js; the prints
    themselves live in src/content/marginalia.js.
 
    HARD RULE: nothing in this file may add height to the page flow. The layer is
@@ -54,7 +54,7 @@
 .mthread-lit .mthread-pin-tick { opacity: 1; }
 
 /* ─── A PRINT ────────────────────────────────────────────────────────────────
-   Frame is units * 36 and the caption exactly one more rule, so a print is a
+   Frame is units * 28 and the caption exactly one more rule, so a print is a
    whole number of rules tall and lines up with the ruling on the sheet.
    ─────────────────────────────────────────────────────────────────────────── */
 .mprint {
@@ -182,7 +182,7 @@
    is asked for, but Blink blockifies a button back to inline-block whatever you
    write -- so the strut is neutralised instead: the button inherits the line
    height of the row it sits in and aligns on the baseline, which makes its box
-   exactly the line box it is already in and leaves the row at 36px. */
+   exactly the line box it is already in and leaves the row at 28px. */
 .print-toggle {
   display: inline;
   font: inherit;
@@ -197,10 +197,13 @@
   cursor: inherit;
 }
 
-/* The clip mark, absolutely positioned so it contributes no height. */
+/* The clip mark, inline after the last word. It used to be absolutely
+   positioned with `top` pinned to the first line, which put it on top of the
+   title once the title wrapped. 14px tall and middle-aligned, it sits well
+   inside the line box and cannot grow the row. */
 .print-toggle-mark {
-  position: absolute;
-  top: calc(var(--line-unit) / 2 - 7px);
+  display: inline-block;
+  vertical-align: middle;
   width: 14px;
   height: 14px;
   margin-left: 8px;
@@ -213,7 +216,7 @@
 .print-toggle:hover .print-toggle-mark,
 .print-toggle[aria-expanded='true'] .print-toggle-mark { opacity: 1; }
 
-/* The same print, in the flow instead of on the desk. Still units * 36 plus one
+/* The same print, in the flow instead of on the desk. Still units * 28 plus one
    rule for the caption, so it costs the grid a whole number of lines. */
 .mprint-inline {
   position: static;

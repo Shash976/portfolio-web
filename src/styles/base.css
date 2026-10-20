@@ -22,8 +22,8 @@
   --font-body:   Georgia, 'Times New Roman', serif;
   --font-mono:   'JetBrains Mono', monospace;
 
-  --line-unit:   36px;
-  --line-offset: 28px;   /* baselineIntoBlock + baselineLift, from theme.js */
+  --line-unit:   28px;
+  --line-offset: 24px;   /* baselineIntoBlock + baselineLift, from theme.js */
   --page-w:      900px;
   --page-x-lg:   88px;
   --margin-x-lg: 56px;

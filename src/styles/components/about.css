@@ -1,5 +1,5 @@
 /* About
-   Edit this file to change how about looks. Tokens (colour, font, the 36px
+   Edit this file to change how about looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/about.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole
@@ -21,6 +21,7 @@
 .about-sidebar { flex: 0 0 auto; width: 256px; }
 .about-card {
   position: relative;
+  background: var(--paper-2);  /* own surface: see .exp-card */
   padding: var(--line-unit) 1.1rem;
   box-shadow: 0 0 0 1px var(--bd);
   border-radius: 2px;

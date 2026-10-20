@@ -1,6 +1,6 @@
 /* Previous Work
    Edit this file to change how the Previous Work rows look. Tokens (colour,
-   font, the 36px grid) live in src/theme.js; the copy lives in
+   font, the 28px grid) live in src/theme.js; the copy lives in
    src/content/research.js and experience.js (see content/previous.js).
 
    HARD RULE: any height this file adds to the page flow must be a whole
@@ -15,7 +15,7 @@
 
 /* Name and meta share a line when they fit and wrap when they do not. Both are
    pinned to one rule and the row is centred, so a wrap adds exactly one rule:
-   the two sizes would otherwise grow a baseline-aligned row past 36px
+   the two sizes would otherwise grow a baseline-aligned row past 28px
    (trap 4). */
 .prev-head {
   display: flex; flex-wrap: wrap; align-items: center;
@@ -24,14 +24,17 @@
 .prev-name {
   font-family: var(--font-body); font-size: 1.05rem; font-weight: 700;
   color: var(--ink); margin: 0;
-  height: var(--line-unit); line-height: var(--line-unit);
+  line-height: var(--line-unit);
+  /* Not pinned: a long title wraps, and each wrapped line is exactly one rule
+     (Georgia's content area fits inside the line box). A pinned height made a
+     two-line title spill over the meta line beneath it. */
 }
 .prev-meta {
   font-family: var(--font-mono); font-size: .75rem;
   text-transform: uppercase; letter-spacing: .05em; color: var(--pencil);
   line-height: var(--line-unit);
   /* Not pinned: on a phone a long meta wraps, and each wrapped line is
-     exactly one rule because it is a .75rem font in a 36px line box. */
+     exactly one rule because it is a .75rem font in a 28px line box. */
 }
 .prev-brief {
   font-family: var(--font-body); font-size: 1rem;

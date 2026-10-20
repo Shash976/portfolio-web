@@ -18,7 +18,7 @@
 //
 // Fields, all optional except id / anchor / tier:
 //   side    'left' | 'right' | 'auto'   which margin. 'auto' alternates.
-//   units   frame height in 36px rules  default 4
+//   units   frame height in 28px rules  default 4
 //   tilt    degrees                     default -1.4
 //   offset  extra whole rules down from the anchor, to fine-tune vertical placement
 //

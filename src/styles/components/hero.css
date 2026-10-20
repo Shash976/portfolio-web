@@ -1,5 +1,5 @@
 /* Hero
-   Edit this file to change how hero looks. Tokens (colour, font, the 36px
+   Edit this file to change how hero looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/hero.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole
@@ -14,7 +14,7 @@
    one place, and the mark fills it; the readable text sits in a .visually-hidden
    span inside the h1. */
 .hero-name {
-  height: calc(var(--line-unit) * 4);
+  height: calc(var(--line-unit) * 5);
   margin: 0;
   color: var(--ink);
 }
@@ -54,8 +54,12 @@
 }
 
 /* Never height:auto here. The mark's width follows its height, so letting the
-   height fall out of a max-width would drop the heading off the 36px ruling.
+   height fall out of a max-width would drop the heading off the 28px ruling.
    Step down a whole unit instead. */
 @media (max-width: 680px) {
+  .hero-name { height: calc(var(--line-unit) * 4); }
+}
+/* A phone is too narrow for four rules of name; step down a whole rule. */
+@media (max-width: 420px) {
   .hero-name { height: calc(var(--line-unit) * 3); }
 }

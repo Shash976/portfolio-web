@@ -30,5 +30,5 @@ export const loader = {
 export const footer = {
   line: name => `Written by ${name}, ${new Date().getFullYear()}`,
   name: 'Shashwat Goel',
-  meta: 'react + vite · every line on this page is 36px apart',
+  meta: 'react + vite · every line on this page is 28px apart',
 }

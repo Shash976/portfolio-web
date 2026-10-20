@@ -39,7 +39,7 @@ export const fonts = {
 // browser with every block starting on the grid. Georgia lands at 23.4px (16px
 // text) to 24.0px (16.8px text). Re-measure after any body-font swap -- the
 // check is written out in CLAUDE.md.
-const baselineIntoBlock = 24
+const baselineIntoBlock = 20
 
 // How much air sits between the text and the rule beneath it. 0 puts the
 // baseline exactly on the line; a few px lets the writing float just above it,
@@ -49,7 +49,7 @@ const baselineIntoBlock = 24
 const baselineLift = 4
 
 export const grid = {
-  lineUnit:   36,   // px — gap between ruled lines
+  lineUnit:   28,   // px — gap between ruled lines (college rule is ~27px)
   baselineIntoBlock,
   baselineLift,
   lineOffset: baselineIntoBlock + baselineLift,

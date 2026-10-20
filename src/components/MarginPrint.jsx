@@ -12,7 +12,7 @@ import { useState } from 'react'
  *                  go with it, or a broken path leaves a line pointing at
  *                  nothing.
  *
- * The frame is `units * 36` and the caption exactly one more rule, so a print is
+ * The frame is `units * 28` and the caption exactly one more rule, so a print is
  * a whole number of rules tall and lines up with the ruling on the sheet beside
  * it even though it is off the page.
  */

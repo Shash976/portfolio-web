@@ -1,5 +1,5 @@
 /* Experience cards
-   Edit this file to change how experience cards looks. Tokens (colour, font, the 36px
+   Edit this file to change how experience cards looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/experience.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole
@@ -10,6 +10,11 @@
 
 .exp-card {
   position: relative;
+  /* Its own surface, like .contact-letter. The card sits askew, so the
+     notebook rules showing through would cut across every tilted line of text
+     (a -0.8deg tilt drops ~7px across a card). A card laid on the page covers
+     the ruling under it. */
+  background: var(--paper-2);
   padding: var(--line-unit) calc(var(--line-unit) * .75);
   box-shadow: 0 0 0 1px var(--bd);
   border-radius: 3px;
@@ -19,7 +24,7 @@
 
 /* Each card sits very slightly askew at rest, like it was actually set down
    on the page rather than snapped to a grid -- the rotation is a transform,
-   so it costs the layout nothing and the 36px margin between cards easily
+   so it costs the layout nothing and the 28px margin between cards easily
    absorbs the few px of edge drift it creates. Three values on a repeating
    cycle so a run of cards doesn't read as one shape copy-pasted down the
    page, the way a single fixed tilt would. */

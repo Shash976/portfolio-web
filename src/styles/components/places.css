@@ -1,5 +1,5 @@
 /* Places map
-   Edit this file to change how places map looks. Tokens (colour, font, the 36px
+   Edit this file to change how places map looks. Tokens (colour, font, the 28px
    grid) live in src/theme.js; the copy lives in src/content/places.js.
 
    HARD RULE: any height this file adds to the page flow must be a whole
