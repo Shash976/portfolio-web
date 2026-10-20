@@ -28,13 +28,22 @@ export default function App() {
   const [loading, setLoading] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
-  const onLoaderDone = useCallback(() => setLoading(false), [])
+  // If focus is inside the loader when it leaves (its skip button was clicked),
+  // that focus would be stranded on a node that no longer exists, so put it at
+  // the top of the page. Otherwise leave it alone: moving it to <main> on every
+  // load put the Tab starting point past the skip link, which then could never
+  // be reached.
+  const refocusRef = useRef(false)
+  const onLoaderDone = useCallback(() => {
+    refocusRef.current = !!document.activeElement?.closest('.loader')
+    setLoading(false)
+  }, [])
 
-  // The loader owns the whole screen while it runs, so when it leaves there is
-  // nowhere sensible for keyboard focus to be. Put it at the top of the page.
   const mainRef = useRef(null)
   useEffect(() => {
-    if (!loading) mainRef.current?.focus()
+    if (loading || !refocusRef.current) return
+    refocusRef.current = false
+    mainRef.current?.focus()
   }, [loading])
 
   // The desk either side of the sheet only exists on a wide enough screen. The
