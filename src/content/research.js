@@ -29,10 +29,10 @@ const labs = [
       {
         id: 'pulse-music',
         featured: true,
-        name: 'Heart Rate and Music',
+        name: 'Pulse Rate and Music',
         accent: 'plain',
-        desc: 'Fall 2026. Signal processing for a wearable pulse sensor: noise filtering and peak detection on recorded pulse data. Now setting up an experiment on how heart rate responds while the wearer listens to different songs.',
-        tags: [{ label:'signal processing' },{ label:'peak detection' },{ label:'wearable sensors' }],
+        desc: 'Fall 2026. Is there a correlation between pulse rate at the wrist and the music someone is listening to? Comparing a triboelectric sensor\'s pulse readings against each song\'s loudness, tempo and waveform.',
+        tags: [{ label:'signal processing' },{ label:'audio features' },{ label:'triboelectric sensing' }],
       },
       {
         id: 'avp',
