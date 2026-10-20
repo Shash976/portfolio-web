@@ -15,8 +15,21 @@
   padding: var(--line-unit) calc(var(--line-unit) * 1.25);
   width: 100%; max-width: 640px; position: relative; border-radius: 3px;
   transform: rotate(-.25deg);
+  transition: transform .25s ease, box-shadow .25s ease;
 }
 [data-theme='dark'] .contact-letter { box-shadow: 0 0 0 1px var(--bd), 0 8px 28px rgba(0,0,0,.55); }
+/* Same pick-it-up interaction as the cards elsewhere on the page -- the
+   letter keeps its resting tilt but lifts toward the reader on hover. */
+.contact-letter:hover {
+  transform: rotate(-.25deg) translateY(-4px);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 14px 32px rgba(28, 25, 23, .13);
+}
+[data-theme='dark'] .contact-letter:hover {
+  box-shadow: 0 0 0 1px var(--ink-3), 0 14px 32px rgba(0, 0, 0, .6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-letter:hover { transform: rotate(-.25deg); }
+}
 .contact-header-field { height: var(--line-unit); display: flex; gap: .5rem; align-items: baseline; font-family: var(--font-hand); font-size: 1.15rem; line-height: var(--line-unit); color: var(--ink); }
 .contact-label { color: var(--pencil); font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
 .contact-value { font-weight: 600; }

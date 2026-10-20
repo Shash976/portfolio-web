@@ -11,6 +11,7 @@ function Role({ role }) {
 
   return (
     <article className="exp-card">
+      <span className="exp-tape" aria-hidden="true" />
       <header className="exp-header">
         <div>
           <h3 className="exp-company" {...disc.anchorProps}>{disc.heading(role.company)}</h3>

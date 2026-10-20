@@ -13,8 +13,55 @@
   padding: var(--line-unit) calc(var(--line-unit) * .75);
   box-shadow: 0 0 0 1px var(--bd);
   border-radius: 3px;
+  transition: transform .25s ease, box-shadow .25s ease;
 }
 .exp-card + .exp-card { margin-top: var(--line-unit); }
+
+/* Each card sits very slightly askew at rest, like it was actually set down
+   on the page rather than snapped to a grid -- the rotation is a transform,
+   so it costs the layout nothing and the 36px margin between cards easily
+   absorbs the few px of edge drift it creates. Three values on a repeating
+   cycle so a run of cards doesn't read as one shape copy-pasted down the
+   page, the way a single fixed tilt would. */
+.exp-card:nth-of-type(3n+1) { transform: rotate(-.8deg); }
+.exp-card:nth-of-type(3n+2) { transform: rotate(.6deg); }
+.exp-card:nth-of-type(3n+3) { transform: rotate(-.5deg); }
+.exp-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 10px 22px rgba(28, 25, 23, .10);
+}
+[data-theme='dark'] .exp-card:hover {
+  box-shadow: 0 0 0 1px var(--ink-3), 0 10px 22px rgba(0, 0, 0, .45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-card:hover { transform: rotate(0deg); }
+}
+
+/* A strip of tape pinning the card down -- the same roll used on Snapshot and
+   the (currently unmounted) project cards. Absolutely positioned, so it pokes
+   out past the card's own top edge without adding any height to the flow. */
+.exp-tape {
+  position: absolute; top: -12px; left: 28px;
+  transform: rotate(-3deg);
+  width: 72px; height: 22px;
+  background: rgba(214, 205, 180, .5);
+  border-left: 1px dashed rgba(28, 25, 23, .08);
+  border-right: 1px dashed rgba(28, 25, 23, .08);
+  pointer-events: none;
+}
+[data-theme='dark'] .exp-tape {
+  background: rgba(120, 110, 88, .3);
+  border-left-color: rgba(234, 228, 212, .08);
+  border-right-color: rgba(234, 228, 212, .08);
+}
+
+/* Pills in this section get the same treatment as the cards: a little
+   individual variation instead of the one fixed angle .chip uses everywhere
+   else, so a row of them reads as hand-placed rather than stamped from one
+   mold. Scoped to .exp-pills so no other section's chips are touched. */
+.exp-pills .chip:nth-child(3n+1)::before { transform: rotate(-.9deg) scaleX(1.02); }
+.exp-pills .chip:nth-child(3n+2)::before { transform: rotate(.7deg) scaleX(1.02); }
+.exp-pills .chip:nth-child(3n+3)::before { transform: rotate(-.4deg) scaleX(1.02); }
 .exp-header {
   position: relative;
   display: flex; justify-content: space-between; align-items: flex-start;

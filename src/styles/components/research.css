@@ -56,3 +56,8 @@
   line-height: var(--line-unit); color: var(--ink-2); margin: 0;
   max-width: var(--measure);
 }
+/* Same per-chip rotation variety as .exp-pills and .skills-pills, scoped to
+   this section's tag rows only. */
+.lab-project-card .unit-row .chip:nth-child(3n+1)::before { transform: rotate(-.8deg) scaleX(1.02); }
+.lab-project-card .unit-row .chip:nth-child(3n+2)::before { transform: rotate(.6deg) scaleX(1.02); }
+.lab-project-card .unit-row .chip:nth-child(3n+3)::before { transform: rotate(-.3deg) scaleX(1.02); }

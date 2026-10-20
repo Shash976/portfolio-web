@@ -89,97 +89,107 @@ export default function Nav({ path, navigate }) {
   }
 
   return (
-    <nav className="nav">
-      <div className="nav-container">
-        <div className="nav-logo">
-          <a
-            href="/"
-            onClick={e => {
-              e.preventDefault()
-              setMenuOpen(false)
-              if (path === '/' || path === '') {
-                const el = document.getElementById('hero')
-                if (el) el.scrollIntoView()
-              } else {
-                navigate('/')
-              }
-            }}
-            className="nav-logo-link"
-          >
-            {nav.logo}<span className="nav-cursor-dot">_</span>
-          </a>
-        </div>
+    // display:contents below, so this exists only for the "navigation" landmark --
+    // it adds no box and therefore no height. The sticky bar underneath it carries
+    // backdrop-filter, and backdrop-filter makes an element a containing block for
+    // position:fixed descendants (same as transform or filter would). The drawer
+    // used to be nested inside that bar, so its "fixed" resolved against the bar's
+    // own 72px box instead of the viewport -- it opened as a 72px sliver instead of
+    // covering the screen. Keeping the drawer as a sibling, outside the filtered
+    // element, is what lets it actually fill the viewport.
+    <nav className="nav-landmark">
+      <div className="nav">
+        <div className="nav-container">
+          <div className="nav-logo">
+            <a
+              href="/"
+              onClick={e => {
+                e.preventDefault()
+                setMenuOpen(false)
+                if (path === '/' || path === '') {
+                  const el = document.getElementById('hero')
+                  if (el) el.scrollIntoView()
+                } else {
+                  navigate('/')
+                }
+              }}
+              className="nav-logo-link"
+            >
+              {nav.logo}<span className="nav-cursor-dot">_</span>
+            </a>
+          </div>
 
-        <ul className="nav-links">
-          {(path === '/' || path === '') ? (
-            SECTIONS.map(s => (
-              <li key={s.id}>
+          <ul className="nav-links">
+            {(path === '/' || path === '') ? (
+              SECTIONS.map(s => (
+                <li key={s.id}>
+                  <a
+                    href={`#${s.id}`}
+                    onClick={e => handleLinkClick(e, s.id)}
+                    className={`nav-link${activeId === s.id ? ' nav-link-active' : ''}`}
+                    aria-current={activeId === s.id ? 'true' : undefined}
+                  >
+                    {s.label}
+                  </a>
+                </li>
+              ))
+            ) : (
+              <li>
                 <a
-                  href={`#${s.id}`}
-                  onClick={e => handleLinkClick(e, s.id)}
-                  className={`nav-link${activeId === s.id ? ' nav-link-active' : ''}`}
-                  aria-current={activeId === s.id ? 'true' : undefined}
+                  href="/"
+                  onClick={e => {
+                    e.preventDefault()
+                    navigate('/')
+                  }}
+                  className="nav-link"
                 >
-                  {s.label}
+                  Home
                 </a>
               </li>
-            ))
-          ) : (
-            <li>
-              <a
-                href="/"
-                onClick={e => {
-                  e.preventDefault()
-                  navigate('/')
-                }}
-                className="nav-link"
-              >
-                Home
-              </a>
-            </li>
-          )}
-        </ul>
+            )}
+          </ul>
 
-        <div className="nav-right">
-          {/* Two different jobs, so two different marks. Both used to be a pen in
-              a pill, which made them impossible to tell apart. */}
-          <button
-            className="nav-toggle"
-            onClick={writingToggle}
-            aria-pressed={!isHandwriting}
-            aria-label={isHandwriting ? 'Switch to a plain reading font' : 'Switch back to handwriting'}
-          >
-            <span className="nav-toggle-tip">{isHandwriting ? 'Easier to read' : 'Handwriting'}</span>
-            <span className="nav-toggle-track">
-              <span className={`nav-script${isHandwriting ? ' nav-mark-active' : ''}`} aria-hidden="true">abc</span>
-              <span className={`nav-aa${!isHandwriting ? ' nav-mark-active' : ''}`} aria-hidden="true">Aa</span>
-            </span>
-          </button>
+          <div className="nav-right">
+            {/* Two different jobs, so two different marks. Both used to be a pen in
+                a pill, which made them impossible to tell apart. */}
+            <button
+              className="nav-toggle"
+              onClick={writingToggle}
+              aria-pressed={!isHandwriting}
+              aria-label={isHandwriting ? 'Switch to a plain reading font' : 'Switch back to handwriting'}
+            >
+              <span className="nav-toggle-tip">{isHandwriting ? 'Easier to read' : 'Handwriting'}</span>
+              <span className="nav-toggle-track">
+                <span className={`nav-script${isHandwriting ? ' nav-mark-active' : ''}`} aria-hidden="true">abc</span>
+                <span className={`nav-aa${!isHandwriting ? ' nav-mark-active' : ''}`} aria-hidden="true">Aa</span>
+              </span>
+            </button>
 
-          <button
-            className="nav-toggle"
-            onClick={toggle}
-            aria-pressed={theme === 'dark'}
-            aria-label={theme === 'light' ? 'Switch to dark paper' : 'Switch to light paper'}
-          >
-            <span className="nav-toggle-tip">{theme === 'light' ? 'Dark paper' : 'Light paper'}</span>
-            <span className="nav-toggle-track">
-              <PenIcon active={theme === 'light'} />
-              <PencilIcon active={theme === 'dark'} />
-            </span>
-          </button>
+            <button
+              className="nav-toggle"
+              onClick={toggle}
+              aria-pressed={theme === 'dark'}
+              aria-label={theme === 'light' ? 'Switch to dark paper' : 'Switch to light paper'}
+            >
+              <span className="nav-toggle-tip">{theme === 'light' ? 'Dark paper' : 'Light paper'}</span>
+              <span className="nav-toggle-track">
+                <PenIcon active={theme === 'light'} />
+                <PencilIcon active={theme === 'dark'} />
+              </span>
+            </button>
 
-          <button
-            ref={hamburgerRef}
-            className={`nav-hamburger${menuOpen ? ' nav-hamburger-open' : ''}`}
-            onClick={() => setMenuOpen(o => !o)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-          >
-            <span className="nav-bar" />
-            <span className="nav-bar" />
-            <span className="nav-bar" />
-          </button>
+            <button
+              ref={hamburgerRef}
+              className={`nav-hamburger${menuOpen ? ' nav-hamburger-open' : ''}`}
+              onClick={() => setMenuOpen(o => !o)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
+            >
+              <span className="nav-bar" />
+              <span className="nav-bar" />
+              <span className="nav-bar" />
+            </button>
+          </div>
         </div>
       </div>
 

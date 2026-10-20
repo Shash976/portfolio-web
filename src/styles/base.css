@@ -52,7 +52,7 @@
   --blue-pen:    #2B4B9E;
   --pencil:      #6E6154;
   --bd:          rgba(28, 25, 23, 0.16);
-  --nav-bg:      rgba(253, 252, 248, 0.93);
+  --nav-bg:      rgba(253, 252, 248, 0.98);
   --highlighter: rgba(253, 224, 71, 0.55);
   --land:        rgba(28, 25, 23, 0.055);
   --coast:       rgba(28, 25, 23, 0.38);
@@ -191,8 +191,12 @@ body::before {
    Every vertical value is a whole multiple of --line-unit. Nothing may
    introduce a fractional or off-grid height.
    ─────────────────────────────────────────────────────────────────────────── */
+/* One line-unit top and bottom. Two used to meet two more from the section on
+   the other side of the divider -- 5 units of dead air at every boundary --
+   which read as too much gap between content. One unit still reads as a clear
+   break without the page turning into mostly whitespace. */
 .wrap {
-  padding: calc(var(--line-unit) * 2) var(--page-x) calc(var(--line-unit) * 2) var(--page-x);
+  padding: var(--line-unit) var(--page-x);
 }
 
 /* Prose stops short of the sheet edge; the ruling carries on past it. */
@@ -274,7 +278,6 @@ body::before {
     --margin-x: var(--margin-x-sm);
   }
   .notebookPage { box-shadow: none; }
-  .wrap { padding: calc(var(--line-unit) * 1) var(--page-x); }
 }
 
 /* ─── REDUCED MOTION ─────────────────────────────────────────────────────────

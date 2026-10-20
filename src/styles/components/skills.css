@@ -24,5 +24,11 @@
    "published" elsewhere on this page; spending them on decoration here would
    empty them of meaning. */
 .skills-pills { margin-bottom: calc(var(--line-unit) * .5); }
+/* Individual rotation per chip instead of the one fixed angle .chip uses by
+   default, so a row of them reads as hand-placed rather than stamped from
+   one mold. Scoped to .skills-pills so no other section's chips are touched. */
+.skills-pills .chip:nth-child(3n+1)::before { transform: rotate(-.7deg) scaleX(1.02); }
+.skills-pills .chip:nth-child(3n+2)::before { transform: rotate(.5deg) scaleX(1.02); }
+.skills-pills .chip:nth-child(3n+3)::before { transform: rotate(-.3deg) scaleX(1.02); }
 
 @media (max-width: 600px) { .skills-grid { grid-template-columns: 1fr; } }

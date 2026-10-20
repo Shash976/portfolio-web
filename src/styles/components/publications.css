@@ -26,8 +26,14 @@
 .pub-type-badge {
   font-family: var(--font-hand); font-size: .88rem; font-weight: 600;
   padding: 0 6px; border-radius: 3px; border: 1px solid currentColor;
-  line-height: 1.5; display: inline-block; transform: rotate(-1.5deg);
+  line-height: 1.5; display: inline-block;
 }
+/* A little rotation variety per entry instead of one fixed angle on every
+   badge, so a list of them reads as individually stamped rather than one
+   shape copy-pasted down the page. */
+.pub-item:nth-of-type(3n+1) .pub-type-badge { transform: rotate(-1.5deg); }
+.pub-item:nth-of-type(3n+2) .pub-type-badge { transform: rotate(1.1deg); }
+.pub-item:nth-of-type(3n+3) .pub-type-badge { transform: rotate(-.6deg); }
 .pub-paper-color  { color: var(--blue-pen); }
 .pub-patent-color { color: var(--red-pen); }
 .pub-content-col { flex: 1; }

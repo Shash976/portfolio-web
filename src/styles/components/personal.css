@@ -18,6 +18,26 @@
   box-shadow: 0 0 0 1px var(--bd);
   border-radius: 3px;
   display: flex; flex-direction: column;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+/* Same resting-tilt + hover-lift as .exp-card and .about-card: a transform
+   only, so it costs the grid nothing, and the row/column gap on
+   .personal-grid comfortably absorbs the couple of px of edge drift a
+   sub-degree rotation creates. Four values so the four cards don't read as
+   one shape repeated in a 2x2. */
+.personal-card:nth-of-type(4n+1) { transform: rotate(-.6deg); }
+.personal-card:nth-of-type(4n+2) { transform: rotate(.5deg); }
+.personal-card:nth-of-type(4n+3) { transform: rotate(-.4deg); }
+.personal-card:nth-of-type(4n+4) { transform: rotate(.65deg); }
+.personal-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 0 0 1px var(--ink-3), 0 10px 22px rgba(28, 25, 23, .10);
+}
+[data-theme='dark'] .personal-card:hover {
+  box-shadow: 0 0 0 1px var(--ink-3), 0 10px 22px rgba(0, 0, 0, .45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .personal-card:hover { transform: rotate(0deg); }
 }
 .personal-card-title {
   position: relative;

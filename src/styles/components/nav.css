@@ -8,6 +8,15 @@
    wrapping rows. See CLAUDE.md.
 */
 
+/* Exists only so the sticky bar and the drawer share one <nav> landmark for
+   assistive tech. display:contents takes it out of layout entirely -- it
+   contributes no box and so no height -- which matters because .nav below
+   carries backdrop-filter, and backdrop-filter makes an element a containing
+   block for position:fixed descendants (same as transform or filter would).
+   The drawer must NOT be a descendant of that element, or its "fixed"
+   resolves against the bar's own 72px box instead of the viewport. */
+.nav-landmark { display: contents; }
+
 .nav {
   position: sticky; top: 0;
   height: calc(var(--line-unit) * 2);

@@ -86,7 +86,7 @@ export const light = {
   bluePen:     '#2B4B9E',  // 7.86:1 on paper
   pencil:      '#6E6154',  // 5.84:1 on paper, 5.41:1 on paper2
   border:      'rgba(28, 25, 23, 0.16)',
-  navBg:       'rgba(253, 252, 248, 0.93)',
+  navBg:       'rgba(253, 252, 248, 0.98)',
   highlighter: 'rgba(253, 224, 71, 0.55)',
   // Map: land wash and coastline ink
   land:        'rgba(28, 25, 23, 0.055)',
@@ -108,7 +108,7 @@ export const dark = {
   bluePen:     '#6B8FE8',  // 5.72:1 on paper
   pencil:      '#9A8F7C',  // 5.61:1 on paper, 5.13:1 on paper2
   border:      'rgba(234, 228, 212, 0.17)',
-  navBg:       'rgba(26, 23, 18, 0.93)',
+  navBg:       'rgba(26, 23, 18, 0.98)',
   highlighter: 'rgba(234, 179, 8, 0.28)',
   land:        'rgba(234, 228, 212, 0.055)',
   coast:       'rgba(234, 228, 212, 0.34)',
