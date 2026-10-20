@@ -5,79 +5,122 @@
 //
 // Tag colours mean something: v:'red' = patent filed, v:'blue' = published.
 // Plain tags have no v. Do not colour a tag decoratively.
+//
+// Facts here are checked against the Profile & Facts Vault in Notion. If a
+// sentence is not in the vault, it does not go on the page.
 
+const PAPER_ECLSTAT  = 'https://doi.org/10.1016/j.compbiomed.2024.109546'
+const PAPER_FUELCELL = 'https://doi.org/10.1177/09544089221142427'
+
+// `links` is optional: [{ label, href }], shown under the description. Only
+// links that exist -- a project with no paper and no public repo has none.
+//
+// `featured: true` puts a project here, in full. Everything else goes to
+// Previous Work as one short row, which reads `when` and `brief` -- so a
+// project without `featured` needs both. A lab with no featured project is
+// left out of this section entirely.
 const labs = [
   {
     id: 'wu-lab',
     name: 'Wu Lab',
-    meta: 'Purdue School of Industrial Engineering · Oct 2025 to present',
+    meta: 'Purdue School of Industrial Engineering · Nov 2025 to present',
     status: 'active',
     projects: [
       {
+        id: 'pulse-music',
+        featured: true,
+        name: 'Pulse Rate and Music',
+        accent: 'plain',
+        desc: 'Fall 2026. Is there a correlation between pulse rate at the wrist and the music someone is listening to? Comparing a triboelectric sensor\'s pulse readings against each song\'s loudness, tempo and waveform.',
+        tags: [{ label:'signal processing' },{ label:'audio features' },{ label:'triboelectric sensing' }],
+      },
+      {
         id: 'avp',
-        name: 'Apple Vision Pro Biometrics Pipeline',
-        accent: 'blue',
-        desc: 'Building a visionOS application in Swift that measures reaction time and cognitive load via pinch-gated paradigms. Apple blocks raw gaze APIs for third-party apps entirely, so the measurement approach had to be redesigned around pinch-triggered stimulus-response timing. NDJSON dual-timestamp event logging for sync with external biosensor streams.',
-        tags: [{ label: 'Swift / visionOS', v:'blue' },{ label:'NDJSON event logging' },{ label:'dual-timestamp sync' },{ label:'Apple Vision Pro' }],
+        featured: true,
+        name: 'Apple Vision Pro Reaction-Time App',
+        accent: 'plain',
+        desc: 'Spring 2026. visionOS hides raw gaze data, so the app uses gaze as the pointer and a pinch as the click, timing each response while wearables log heart rate. Tested with three participants.',
+        tags: [{ label:'Swift / visionOS' },{ label:'wearable sensors' }],
       },
       {
         id: 'lig',
+        when: 'Spring 2026',
+        brief: 'Fabricated laser-induced graphene electrodes for a stretchable pulse sensor. Poster at Purdue\'s Spring 2026 research expo.',
         name: 'Stretchable Graphene Pulse Sensor',
-        fullTitle: 'Facile Interfacial Engineering of Laser-Induced Graphene for Durable and Stretchable Cardiovascular Monitoring Devices',
         accent: 'plain',
-        desc: 'A wearable, LIG-based triboelectric pulse-rate sensor built as an alternative to PPG sensors (like the Apple Watch), which have known accuracy problems tied to skin tone, ambient light, and skin temperature. LIG is normally brittle, so the core contribution is a hydroxy-PDMS adhesive layer sandwiching the electrode to make it stretchable, self-adhesive, and breathable enough for skin contact. Electrodes fabricated at 10x10mm and 20x20mm, targeting stable performance up to 80% strain. Signal-processing algorithms (noise filtration, peak extraction) tested on recorded pulse data while the PCB side is on hold this semester; a React Native app streams live data from a NodeMCU once that resumes. Presented as a poster at Purdue\'s Spring Undergraduate Research Expo, April 2026.',
-        tags: [{ label:'LIG fabrication' },{ label:'hydroxy-PDMS adhesive' },{ label:'triboelectric pulse sensing' },{ label:'React Native / NodeMCU' },{ label:'IE 490 independent study' }],
+        desc: 'A pulse sensor made from laser-induced graphene, meant to avoid the skin-tone and ambient-light problems of optical sensors. I developed the hydroxy-PDMS layer that lets the brittle graphene stretch and stick to skin. Poster at Purdue\'s Spring 2026 research expo.',
+        tags: [{ label:'LIG fabrication' },{ label:'hydroxy-PDMS' },{ label:'triboelectric sensing' }],
       },
     ],
   },
   {
     id: 'vip',
-    name: 'VIP — AI for Music',
-    meta: 'Purdue Vertically Integrated Projects · Aug 2025 to present',
+    name: 'AI for Music (VIP)',
+    meta: 'Purdue Vertically Integrated Projects · Jan 2026 to present',
     status: 'active',
     projects: [
       {
-        id: 'cello',
-        name: 'RL-Based Robotic Cello Bowing (UR5e)',
+        id: 'demucs',
+        featured: true,
+        name: 'Evaluating Music Source Separation',
         accent: 'plain',
-        desc: 'Training a Soft Actor-Critic agent to control a UR5e robot arm to bow a cello with musically meaningful force. Designed full state/action space and reward shaping grounded in note accuracy from an in-house sound classifier. SAC vs PPO comparison across 200+ data points per run, real-hardware deployment via ur-rtde.',
-        tags: [{ label:'Soft Actor-Critic' },{ label:'PPO comparison' },{ label:'UR5e / ur-rtde' },{ label:'reward shaping' },{ label:'audio classification' }],
+        desc: 'A pipeline that scores separated stems against MUSDB18. It showed the 6-stem Demucs model\'s stems add back to the mix about 8 dB worse than the 4-stem model\'s, and caught a DC-offset bug in Demucs\'s own CLI.',
+        tags: [{ label:'PyTorch' },{ label:'Demucs' },{ label:'SI-SDR' }],
+      },
+      {
+        id: 'cello',
+        when: 'Spring 2026',
+        brief: 'A Soft Actor-Critic policy that bowed a cello on a real UR5e arm, better than the hand-coded motion it replaced.',
+        name: 'Robotic Cello Bowing (UR5e)',
+        accent: 'plain',
+        desc: 'Spring 2026. A Soft Actor-Critic policy for bow force and position on a UR5e arm, rewarded by a classifier listening to the note. Trained on the real arm, and it beat the hand-coded bowing.',
+        tags: [{ label:'Soft Actor-Critic' },{ label:'Stable-Baselines3' },{ label:'UR5e' }],
       },
     ],
   },
   {
     id: 'mmne',
     name: 'MMNE Lab',
-    meta: 'BITS Pilani Hyderabad Campus, India · 2022 to 2025',
+    meta: 'BITS Pilani Hyderabad · summers and breaks, 2022 to 2026',
     status: 'completed',
     projects: [
       {
         id: 'eclstat',
-        name: 'ECLStat -- ML Imaging Tool for ECL Biosensing',
+        featured: true,
+        name: 'ECLStat',
         accent: 'red',
-        desc: 'Python Qt desktop app combining OpenCV ROI extraction with 10 ML models (XGBoost, RF, KNN, etc.) for predicting biomarker concentrations from ECL images. Random Forest and KNN outperformed across 1,000+ images for glucose and cortisol analytes. Raspberry Pi + Pi Camera integration, SolidWorks enclosure.',
-        tags: [{ label:'published', v:'red' },{ label:'patent filed', v:'red' },{ label:'Python Qt / OpenCV' },{ label:'XGBoost / RF / KNN' },{ label:'Raspberry Pi' }],
+        desc: 'Finds the region of interest in electrochemiluminescence images with OpenCV and predicts analyte concentration with scikit-learn. Runs on Windows and on a Raspberry Pi, which processes images in real time. Matched manual ImageJ within 1% across 300 images.',
+        links: [{ label:'paper', href: PAPER_ECLSTAT }, { label:'code', href:'https://github.com/Shash976/ECLInterface' }],
+        tags: [{ label:'published', v:'blue' },{ label:'patent filed', v:'red' },{ label:'PyQt5 / OpenCV' },{ label:'Raspberry Pi' }],
       },
       {
         id: 'healthsense',
-        name: 'HealthSense -- Portable Potentiostat',
+        when: 'Nov 2024 -- Jun 2025',
+        brief: 'Firmware and a Flutter app for a wireless potentiostat that closely matched a benchtop instrument. Submitted to IEEE Embedded Systems Letters.',
+        name: 'HealthSense Portable Potentiostat',
         accent: 'plain',
-        desc: 'Portable electrochemical analysis device: Arduino + DAC/ADC + touchscreen for cyclic voltammetry, replacing lab-grade instruments costing 10x more. Flutter mobile app over WiFi. Custom PCB assembly.',
-        tags: [{ label:'Arduino / DAC/ADC' },{ label:'cyclic voltammetry' },{ label:'Flutter / WiFi' },{ label:'PCB assembly' }],
-      },
-      {
-        id: 'fuelcell',
-        name: 'Fuel Cell Optimization via Design of Experiments',
-        accent: 'plain',
-        desc: 'Full-factorial DOE using MATLAB and StatEase to optimize electrode positioning and channel geometry in microfluidic paper-based fuel cells.',
-        tags: [{ label:'published', v:'red' },{ label:'MATLAB' },{ label:'DOE / StatEase' },{ label:'microfluidics' }],
+        desc: 'A wireless potentiostat led by a PhD researcher. I wrote the Arduino firmware and the Flutter app, which does calibration and concentration on the phone. Readings closely matched a benchtop instrument. Submitted to IEEE Embedded Systems Letters.',
+        links: [{ label:'code', href:'https://github.com/Shash976/health-sense' }],
+        tags: [{ label:'Arduino C++' },{ label:'Flutter / Dart' },{ label:'voltammetry' }],
       },
       {
         id: 'hsi',
-        name: 'Hyperspectral Imaging for Semiconductor Wafer Defect Detection',
+        when: 'Summer 2026',
+        brief: 'Finding defects in silicon wafers from hyperspectral scans with PCA and K-Means.',
+        name: 'Wafer Defects from Hyperspectral Images',
         accent: 'plain',
-        desc: 'Ongoing collaboration with the lab: using hyperspectral imaging and classical ML to detect defects in semiconductor wafers under a severe data constraint of only 5-6 films, single scans only. Designed leave-one-film-out cross-validation (LOFO-CV) as the statistically correct approach given the tiny sample size, and chose classical ML (PCA/MNF + PLS-DA/RF/SVM) over deep learning accordingly. Evaluated NNLS + SAM (spectral angle mapper) for spectral unmixing.',
-        tags: [{ label:'hyperspectral imaging' },{ label:'LOFO-CV' },{ label:'PLS-DA / RF / SVM' },{ label:'spectral unmixing' }],
+        desc: 'Summer 2026. Finding defects in silicon wafers from hyperspectral scans with PCA and K-Means. Six wafers was too little data for deep learning.',
+        tags: [{ label:'hyperspectral imaging' },{ label:'PCA / K-Means' }],
+      },
+      {
+        id: 'fuelcell',
+        when: '2022',
+        brief: 'Design of experiments to optimize a paper-based microfluidic fuel cell and a microbial fuel cell.',
+        name: 'Fuel Cells by Design of Experiments',
+        accent: 'plain',
+        desc: 'Design-of-experiments methods used to optimize a paper-based microfluidic fuel cell and a microbial fuel cell.',
+        links: [{ label:'paper', href: PAPER_FUELCELL }],
+        tags: [{ label:'published', v:'blue' },{ label:'design of experiments' }],
       },
     ],
   },

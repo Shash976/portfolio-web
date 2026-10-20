@@ -4,8 +4,9 @@ export const hero = {
   subtitle: "CS @ Purdue University '29",
   annotation: 'West Lafayette, IN',
   opening:
-    'I write software for instruments that measure people. A {blue|visionOS} app ' +
-    'that times reaction and cognitive load through pinch gestures, a stretchable ' +
-    '{red|graphene pulse sensor} that reads a heartbeat off skin, and a ' +
-    'reinforcement learning agent teaching a robot arm to bow a cello.',
+    'I write software that has to agree with hardware. This summer that was ' +
+    '{blue|eda-rl}, an open-source tool that uses reinforcement learning to tune ' +
+    'chip build settings, and {red|shrinking Chronos-2 six times over} with under ' +
+    '1% more forecast error. Before that, biosensors, and a robot arm learning ' +
+    'to bow a cello.',
 }

@@ -1,5 +1,6 @@
 import Snapshot from './Snapshot'
 import Rich from './Rich'
+import LinkRow from './LinkRow'
 import { usePrintDisclosure } from './PrintDisclosure'
 
 const ACCENT_CLASS = {
@@ -20,6 +21,7 @@ function LabProject({ project }) {
           </h4>
           {project.fullTitle && <p className="lab-full-title">{project.fullTitle}</p>}
           <p className="lab-project-desc"><Rich text={project.desc} /></p>
+          <LinkRow links={project.links} />
           <div className="unit-row">
             {project.tags.map((tag, i) => {
               let cls = 'chip'

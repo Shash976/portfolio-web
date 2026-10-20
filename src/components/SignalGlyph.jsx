@@ -13,6 +13,8 @@ const PATHS = {
   scatter:  'M3,10 L3,10 M9,5 L9,5 M15,11 L15,11 M21,4 L21,4 M27,9 L27,9 M33,6 L33,6 M39,10 L39,10',
   ping:     'M0,8 L16,8 M16,8 C16,4 20,4 20,8 C20,12 24,12 24,8 C24,3 28,3 28,8 L44,8',
   burst:    'M0,8 L14,8 M18,2 L18,14 M22,4 L22,12 M26,6 L26,10 M30,8 L44,8',
+  // A ringing that dies away -- the work that came before.
+  decay:    'M0,8 C3,0 6,0 9,8 C12,15 15,15 18,8 C20,4 22,4 24,8 C25.5,10.5 27,10.5 28,8 L44,8',
 }
 
 export default function SignalGlyph({ type = 'flat', className = '' }) {

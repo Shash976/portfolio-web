@@ -9,11 +9,10 @@ import Hero         from './components/Hero'
 import About        from './components/About'
 import Research     from './components/Research'
 import Experience   from './components/Experience'
-import Projects     from './components/Projects'
+import PreviousWork from './components/PreviousWork'
 import Publications from './components/Publications'
 import Skills       from './components/Skills'
 import Personal     from './components/Personal'
-import PlacesMap    from './components/PlacesMap'
 import Contact      from './components/Contact'
 import Footer       from './components/Footer'
 import Privacy      from './components/Privacy'
@@ -154,15 +153,21 @@ export default function App() {
               <Divider />
               <Experience />
               <Divider />
-              <Projects />
+              <PreviousWork />
+              {/* Built is off: every project in Research and Experience now
+                  carries its own paper and code links, so the cards only
+                  repeated them. Projects.jsx and content/projects.js are kept;
+                  to restore it, re-import Projects, mount it here between two
+                  Dividers, and put its nav entry back. */}
               <Divider />
               <Publications />
               <Divider />
               <Skills />
               <Divider />
               <Personal />
-              <Divider />
-              <PlacesMap />
+              {/* Places is off for now. PlacesMap.jsx and content/places.js are
+                  kept as they were; to bring it back, re-import PlacesMap, mount
+                  it here between two Dividers, and restore its nav entry. */}
               <Divider />
               <Contact />
             </>

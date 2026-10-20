@@ -10,11 +10,10 @@ export const nav = {
     { id: 'about',        label: 'About' },
     { id: 'research',     label: 'Research' },
     { id: 'experience',   label: 'Experience' },
-    { id: 'projects',     label: 'Built' },
+    { id: 'previous',     label: 'Previous' },
     { id: 'publications', label: 'Papers' },
     { id: 'skills',       label: 'Tools' },
     { id: 'personal',     label: 'Off Hours' },
-    { id: 'placesmap',    label: 'Places' },
     { id: 'contact',      label: 'Write Back' },
   ],
 }

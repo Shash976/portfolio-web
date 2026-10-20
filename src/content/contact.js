@@ -6,10 +6,10 @@ export const contact = {
 
   salutation: 'Reader,',
   paragraphs: [
-    'If you are working on biosensors, reinforcement learning on real hardware, or ' +
-    'anything that has to hold up against a physical measurement, I would like to ' +
-    'hear about it. Research, internships, or a question about something on this ' +
-    'page -- all fine.',
+    'If you are working on ML that has to run on real hardware, model ' +
+    'compression, chip design tools or biosensors, I would like to hear about ' +
+    'it. Internships, research, or a question about something on this page -- ' +
+    'all fine.',
 
     'Email is fastest. I answer within a day or two.',
   ],

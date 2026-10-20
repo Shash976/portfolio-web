@@ -5,29 +5,27 @@ export const about = {
   signal: 'flat',
 
   paragraphs: [
-    'I am {blue|Shashwat Goel}, a computer science student at Purdue. Most of what ' +
-    'I build sits where software meets a physical measurement: a sensor, a robot ' +
-    'arm, a headset, something that has to survive contact with a real signal.',
+    'I am {blue|Shashwat Goel}, a computer science student at Purdue with a minor ' +
+    'in ECE. Most of what I build has to hold up against something physical: a ' +
+    'sensor reading, a robot arm, a chip coming out of place-and-route.',
 
-    "That started at BITS Pilani's MMNE Lab in Hyderabad, where I wrote the " +
-    'software for a set of low-cost biosensors -- an imaging tool that reads ' +
-    'biomarker concentrations off electrochemiluminescence images, and a portable ' +
-    'potentiostat that does the job of lab equipment costing ten times as much. ' +
-    'Two papers and a patent came out of it.',
+    "It started at BITS Pilani's MMNE Lab in Hyderabad, where I have spent " +
+    'summers and school breaks since 2022 writing software for biosensors. Two ' +
+    'papers and a filed patent came out of it.',
 
-    'At Purdue I am building a biometrics pipeline on the Apple Vision Pro and ' +
-    'training reinforcement learning agents to drive a UR5e arm. The through line ' +
-    'is the same one: make the measurement trustworthy, then make it usable.',
+    'At Purdue I work on heart-rate signal processing in the Wu Lab and on ' +
+    'music source separation in the AI for Music VIP. This summer I did RL for ' +
+    'chip design at ParaScalr and model compression at Birla AI Labs.',
   ],
 
   // The facts a reader scans for, lifted out of the prose so nobody has to read
   // three paragraphs to find them. Values must fit on one line -- see about.css.
   card: [
     { key: 'School', val: "Purdue CS '29" },
+    { key: 'Minor',  val: 'ECE' },
     { key: 'Based',  val: 'West Lafayette, IN' },
     { key: 'From',   val: 'Hyderabad, India' },
-    { key: 'Lab',    val: 'Wu Lab, Purdue ISE' },
-    { key: 'Also',   val: 'VIP AI for Music' },
+    { key: 'Lab',    val: 'Wu Lab, Purdue IE' },
     { key: 'Papers', val: '2 published, 1 patent' },
   ],
 
