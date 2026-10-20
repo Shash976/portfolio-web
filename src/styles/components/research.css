@@ -19,7 +19,7 @@
 /* ─── LAB BLOCK ────────────────────────────────────────────────────────────── */
 .lab-block + .lab-block { margin-top: var(--line-unit); }
 .lab-name {
-  font-family: var(--font-hand); font-size: 1.55rem; font-weight: 700;
+  font-family: var(--font-body); font-size: 1.3rem; font-weight: 700;
   line-height: var(--line-unit); color: var(--ink); margin: 0; display: table;
 }
 .lab-meta {
@@ -42,7 +42,7 @@
 .lab-border-red::before   { background: var(--red-pen);  opacity: .8; }
 .lab-border-blue::before  { background: var(--blue-pen); opacity: .8; }
 .lab-project-name {
-  font-family: var(--font-hand); font-size: 1.22rem; font-weight: 600;
+  font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; font-style: italic;
   line-height: var(--line-unit); color: var(--ink); margin: 0;
 }
 .lab-full-title {

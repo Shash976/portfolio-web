@@ -58,7 +58,9 @@ any layout CSS.
 Three places are exempt because their height does not follow their content:
 
 - **`.nav`** -- fixed at `calc(var(--line-unit) * 2)`, `align-items: center`.
-- **`.loader`** -- `position: fixed`, outside the flow entirely.
+- **`.loader`** -- `position: fixed`, outside the flow entirely. (Unmounted
+  since October 2026: the hero writes the name in place instead. `Loader.jsx`
+  is kept.)
 - **`.personal-grid`** -- `grid-auto-rows: calc(var(--line-unit) * 7)`, so the
   cassette internals (the only rows on the page not on a 36px line-height) cannot
   reach the ruling.
@@ -69,6 +71,11 @@ Three places are exempt because their height does not follow their content:
 
 Run both in the browser console at **375, 600, 810, 1000 and 1440**, in both
 themes. Resizing is enough; no reload needed for the structural one.
+
+In `npm run dev`, `src/dev/gridCheck.js` runs check 1 for you on load, after
+fonts land and on every resize, and prints `[grid]` to the console -- a warning
+with the offending blocks, or an info line when the sheet is clean. It is still
+worth sweeping the five widths by hand before a merge.
 
 ### 1. Structural -- this is the real gate
 
@@ -108,8 +115,11 @@ How far each prose block's first baseline sits from the nearest rule.
 })()
 ```
 
-**Current readings, measured 2026-07-30 at 1440px:** every selector reads
-**`5`** except `.hero-paragraph`, which reads **`-5`**.
+**Current readings, measured 2026-10-20 at 1440px (identical on `main` and
+after the restraint pass):** `.hero-paragraph` and `.about-text` read **`-4`**,
+`.lab-project-desc` and `.pub-citation` read **`-4.57`**, and `.exp-summary`
+reads **`0.11`** -- the one outlier, and worth a look. (`.proj-desc` and
+`.map-intro` are unmounted.) The July readings of `5` / `-5` no longer hold.
 
 Record what it prints, do not chase a target. The number is not meant to be
 zero -- `grid.baselineIntoBlock` in `src/theme.js` is a measured property of
@@ -159,6 +169,18 @@ than a fragment so `AnimatedText` can still split it into per-word spans.
 Identity and handles are in `src/config.js`.
 
 ---
+
+## Type roles
+
+Three voices, each with one job. Keep them apart.
+
+- **Handwriting (`--font-hand`)** -- section `h2`s, the hero subtitle, and
+  things written *on* the page: margin notes, print captions, the About index
+  card, the signature, the cassette label. Nothing else. The real hand (the SVG
+  name) is the star; every extra line of Caveat dims it.
+- **Serif (`--font-body`)** -- prose, and item titles (lab, project, company,
+  skill group, Off Hours card). Sub-items are italic.
+- **Mono (`--font-mono`)** -- eyebrows, dates, meta, chips, tags, badges.
 
 ## House rules
 

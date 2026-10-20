@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { nameStrokes, nameViewBox } from '../data/handwriting'
 
 /**
@@ -45,7 +45,10 @@ export default function HandwrittenName({ animate = false, onDone, className = '
     setBox(boxRef.current)
   }, [])
 
-  useEffect(() => {
+  // A layout effect, so the strokes are hidden before the first paint. In the
+  // hero the name is on screen at load, and a plain effect would flash the
+  // finished name for a frame before rubbing it out and writing it.
+  useLayoutEffect(() => {
     if (!animate) return
     const finish = () => doneRef.current?.()
 

@@ -15,14 +15,14 @@
 
 /* Name and meta share a line when they fit and wrap when they do not. Both are
    pinned to one rule and the row is centred, so a wrap adds exactly one rule:
-   the name is Caveat above 17px (trap 3) and the two sizes would otherwise
-   grow a baseline-aligned row past 36px (trap 4). */
+   the two sizes would otherwise grow a baseline-aligned row past 36px
+   (trap 4). */
 .prev-head {
   display: flex; flex-wrap: wrap; align-items: center;
   column-gap: 1rem; row-gap: 0;
 }
 .prev-name {
-  font-family: var(--font-hand); font-size: 1.22rem; font-weight: 600;
+  font-family: var(--font-body); font-size: 1.05rem; font-weight: 700;
   color: var(--ink); margin: 0;
   height: var(--line-unit); line-height: var(--line-unit);
 }

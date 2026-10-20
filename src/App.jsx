@@ -1,5 +1,4 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
-import Loader       from './components/Loader'
 import Marginalia   from './components/Marginalia'
 import { useMediaQuery } from './hooks/useMediaQuery'
 import { desk }     from './theme'
@@ -22,20 +21,10 @@ import { GA_MEASUREMENT_ID } from './config'
 function Divider() { return <hr className="app-divider" /> }
 
 export default function App() {
-  // Someone who has asked for less motion does not want to be held behind two
-  // seconds of handwriting. They get the page directly; everyone else gets the
-  // name written once.
-  const [loading, setLoading] = useState(
-    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-  const onLoaderDone = useCallback(() => setLoading(false), [])
-
-  // The loader owns the whole screen while it runs, so when it leaves there is
-  // nowhere sensible for keyboard focus to be. Put it at the top of the page.
+  // There is no loading screen. The name writes itself in the hero while the
+  // rest of the page is already readable -- nobody waits on the ink. Loader.jsx
+  // is kept unmounted, like Places and Built.
   const mainRef = useRef(null)
-  useEffect(() => {
-    if (!loading) mainRef.current?.focus()
-  }, [loading])
 
   // The desk either side of the sheet only exists on a wide enough screen. The
   // layer is not merely hidden below the cutoff -- it is never mounted, so it
@@ -132,15 +121,13 @@ export default function App() {
           tab through all of them on every visit. */}
       <a className="skip-link" href="#content">{skipLink}</a>
 
-      {loading && <Loader onDone={onLoaderDone} />}
       <div className="desk-frame" ref={frameRef}>
-        {!loading && hasDesk && <Marginalia frameRef={frameRef} pageRef={pageRef} />}
+        {hasDesk && <Marginalia frameRef={frameRef} pageRef={pageRef} />}
         <main
           id="content"
           className="app-page notebookPage"
           ref={el => { pageRef.current = el; mainRef.current = el }}
           tabIndex={-1}
-          style={{ visibility: loading ? 'hidden' : 'visible' }}
         >
           <Nav path={path} navigate={navigate} />
           {path === '/' || path === '' || path === '/index.html' ? (

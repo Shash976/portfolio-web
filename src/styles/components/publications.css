@@ -24,7 +24,7 @@
 .pub-type-col { display: flex; gap: .6rem; min-width: 108px; align-items: center; height: var(--line-unit); }
 .pub-index { font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); line-height: var(--line-unit); }
 .pub-type-badge {
-  font-family: var(--font-hand); font-size: .88rem; font-weight: 600;
+  font-family: var(--font-mono); font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .06em;
   padding: 0 6px; border-radius: 3px; border: 1px solid currentColor;
   line-height: 1.5; display: inline-block;
 }

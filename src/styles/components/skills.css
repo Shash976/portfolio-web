@@ -17,7 +17,7 @@
   border-bottom: 1.5px dashed var(--bd);
 }
 .skills-group-label {
-  font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700;
+  font-family: var(--font-body); font-size: 1.1rem; font-weight: 700;
   line-height: var(--line-unit); color: var(--ink); margin: 0; display: table;
 }
 /* Skills chips stay monochrome. Red and blue mean "patent filed" and

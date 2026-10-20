@@ -72,8 +72,8 @@
   position: absolute; left: 0; right: 0; bottom: calc(var(--line-unit) * -.5);
   border-bottom: 1.5px dashed var(--bd);
 }
-.exp-company { font-family: var(--font-hand); font-size: 1.5rem; font-weight: 700; line-height: var(--line-unit); color: var(--ink); margin: 0; }
-.exp-role    { font-family: var(--font-hand); font-size: 1.1rem; color: var(--red-pen); font-weight: 500; display: block; line-height: var(--line-unit); }
+.exp-company { font-family: var(--font-body); font-size: 1.3rem; font-weight: 700; line-height: var(--line-unit); color: var(--ink); margin: 0; }
+.exp-role    { font-family: var(--font-body); font-size: 1rem; font-style: italic; color: var(--ink-2); font-weight: 400; display: block; line-height: var(--line-unit); }
 .exp-date    { height: var(--line-unit); line-height: var(--line-unit); }
 .exp-date-pencil { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .05em; color: var(--pencil); text-transform: uppercase; white-space: nowrap; }
 .exp-summary { font-family: var(--font-body); font-size: 1rem; line-height: var(--line-unit); color: var(--ink); max-width: var(--measure); }

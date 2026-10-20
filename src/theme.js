@@ -6,9 +6,12 @@
 
 // ─── FONTS ───────────────────────────────────────────────────────────────────
 // Three roles:
-//   hand     — headings, labels, decorative text. Caveat is the placeholder;
-//              these will ultimately be replaced by actual SVG path animations
-//              from GoodNotes exports. Only touches non-body display text.
+//   hand     — section headings (h2), the hero subtitle, and things written
+//              *on* the page rather than set in it: margin notes, print
+//              captions, the index card, the signature, the cassette label.
+//              Item titles are serif, chips and tags are mono. The real hand
+//              (the SVG name) is the star; the more Caveat there is, the less
+//              it stands out. Caveat is the placeholder.
 //   body     — paragraphs, descriptions, bullet points. A serif that sits
 //              comfortably next to handwritten SVG headings. Swap freely.
 //   readable — overrides BOTH hand and body when the user toggles readable mode.

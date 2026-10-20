@@ -41,7 +41,7 @@
 }
 .personal-card-title {
   position: relative;
-  font-family: var(--font-hand); font-size: 1.35rem; font-weight: 700;
+  font-family: var(--font-body); font-size: 1.1rem; font-weight: 700;
   line-height: var(--line-unit); color: var(--ink);
   margin: 0 0 calc(var(--line-unit) * .5) 0;
 }
@@ -93,7 +93,7 @@
 [data-theme='dark'] .git-level-4 { background: rgba(107, 143, 232, 0.98); }
 
 /* LeetCode */
-.lc-row { display: flex; justify-content: space-between; font-family: var(--font-hand); font-size: 1.15rem; line-height: var(--line-unit); color: var(--ink); }
+.lc-row { display: flex; justify-content: space-between; font-family: var(--font-body); font-size: 1rem; line-height: var(--line-unit); color: var(--ink); }
 .lc-count { font-weight: 700; font-family: var(--font-mono); font-size: .9rem; }
 .lc-count-medium { color: var(--blue-pen); }
 .lc-count-hard   { color: var(--red-pen); }
@@ -113,7 +113,7 @@
   border-bottom: 1px dashed var(--bd);
 }
 .anime-item:last-child::after { display: none; }
-.anime-title { font-family: var(--font-hand); font-size: 1.12rem; font-weight: 600; color: var(--ink); margin: 0; line-height: var(--line-unit); }
+.anime-title { font-family: var(--font-body); font-size: 1rem; font-weight: 600; font-style: italic; color: var(--ink); margin: 0; line-height: var(--line-unit); }
 .anime-progress { font-family: var(--font-mono); font-size: .75rem; color: var(--pencil); margin: 0; text-transform: uppercase; letter-spacing: .05em; line-height: calc(var(--line-unit) * .5); }
 
 /* Cassette player — a physical object sitting on the page, so it is allowed

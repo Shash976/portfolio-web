@@ -18,7 +18,7 @@
   border-top: 1px dashed var(--bd);
 }
 .footer-container { display: flex; flex-direction: column; }
-.footer-text { font-family: var(--font-hand); font-size: 1.05rem; color: var(--ink-2); margin: 0; line-height: var(--line-unit); }
+.footer-text { font-family: var(--font-body); font-style: italic; font-size: .95rem; color: var(--ink-2); margin: 0; line-height: var(--line-unit); }
 .footer-links {
   display: flex;
   gap: .6rem;

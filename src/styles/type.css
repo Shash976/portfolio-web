@@ -75,15 +75,18 @@ h2::after {
    src/components/Rich.jsx.
    ─────────────────────────────────────────────────────────────────────────── */
 .ink-blue { color: var(--blue-pen); font-weight: 600; }
+.ink-blue { white-space: nowrap; }
+/* Inline, not inline-block: an inline-block phrase cannot wrap, so on a phone
+   it dropped onto lines of its own with a full-width underline under it. The
+   underline is a text-decoration, which follows the words across a wrap and,
+   like the old ::after, adds no height to the line box. */
 .ink-red {
   color: var(--red-pen); font-weight: 600;
-  position: relative; display: inline-block;
-}
-.ink-red::after {
-  content: '';
-  position: absolute; bottom: 3px; left: -2px; right: -2px;
-  height: 1.8px; background: var(--red-pen);
-  opacity: .5; border-radius: 4px; transform: rotate(-.8deg);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--red-pen) 50%, transparent);
+  text-decoration-thickness: 1.8px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
 }
 
 /* ─── BUTTONS ────────────────────────────────────────────────────────────── */
@@ -117,8 +120,9 @@ h2::after {
    it costs no layout height and cannot push text off the rules.
    ─────────────────────────────────────────────────────────────────────────── */
 .chip {
-  font-family: var(--font-hand);
-  font-size: 1rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  letter-spacing: .02em;
   line-height: var(--line-unit);
   padding: 0 .85rem;
   color: var(--ink-2);
@@ -141,8 +145,8 @@ h2::after {
 .chipBlue { color: var(--blue-pen); }
 
 .tag {
-  font-family: var(--font-hand);
-  font-size: .95rem;
+  font-family: var(--font-mono);
+  font-size: .75rem;
   line-height: var(--line-unit);
   padding: 0 .1rem;
   color: var(--ink-3);

@@ -6,9 +6,9 @@ import { parseRich } from './Rich'
 import { hero } from '../content/hero'
 
 /**
- * The name arrives already written -- the loader wrote it. The pen carries on
- * into the subtitle and then the opening line, so the page reads as one
- * continuous stroke rather than three separate entrances.
+ * The name writes itself here, once, in Shashwat's own hand. The subtitle and
+ * the opening line do not wait for it: the ink is the flourish, the copy is
+ * what a visitor came for, so both arrive together.
  *
  * Copy lives in src/content/hero.js. Styles in src/styles/components/hero.css.
  */
@@ -20,13 +20,12 @@ export default function Hero() {
   return (
     <section id="hero" className="hero">
       <div className="wrap">
-        {/* The loader just wrote this. It arrives already written, in the same
-            hand, so the handoff is one stroke and not a change of pen. The text
-            is always in the h1: hidden behind the ink when there is ink, and
-            plainly set when there is not. The name is never allowed to be
-            missing, whatever the artwork does. */}
+        {/* The text is always in the h1: hidden behind the ink when there is
+            ink, and plainly set when there is not. The name is never allowed to
+            be missing, whatever the artwork does. HandwrittenName skips the
+            replay under reduced motion and shows the finished name. */}
         <h1 className={`hero-name${hasHandwriting ? '' : ' hero-name-typed'}`}>
-          <HandwrittenName className="hero-name-mark" />
+          <HandwrittenName animate className="hero-name-mark" />
           <span className={hasHandwriting ? 'visually-hidden' : ''}>{hero.name}</span>
         </h1>
         <p className="hero-subtitle">
@@ -36,7 +35,7 @@ export default function Hero() {
         </p>
         <div className="hero-bio measure">
           <p className="hero-annotation">{hero.annotation}</p>
-          <AnimatedText as="p" className="hero-paragraph" charMs={6} delay={1100}>
+          <AnimatedText as="p" className="hero-paragraph" charMs={6} delay={300}>
             {parseRich(hero.opening)}
           </AnimatedText>
         </div>
