@@ -139,15 +139,18 @@ export default function App() {
               <Research />
               <Divider />
               <Experience />
-              <Divider />
-              <PreviousWork />
               {/* Built is off: every project in Research and Experience now
                   carries its own paper and code links, so the cards only
                   repeated them. Projects.jsx and content/projects.js are kept;
                   to restore it, re-import Projects, mount it here between two
                   Dividers, and put its nav entry back. */}
               <Divider />
+              {/* Papers and the patent sit straight after the featured work:
+                  they are the strongest credential on the page, and Previous
+                  Work is the smaller items. */}
               <Publications />
+              <Divider />
+              <PreviousWork />
               <Divider />
               <Skills />
               <Divider />

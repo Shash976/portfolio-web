@@ -11,10 +11,13 @@
 //   'section'  the print moves into the page body, always visible
 //   'item'     the print goes behind a tap on its sub-heading
 //
-// `src: null` renders a placeholder frame. Drop a file in public/images/ and set
-// src to swap in the real photo -- nothing else changes. If src is set but the
-// file is missing, the print AND its thread are removed together, so a typo can
-// never leave a thread pointing at nothing.
+// `src: null` means there is no photo yet, and the print is left off the page
+// entirely -- an empty frame reads as a broken image to a visitor. To see the
+// placeholder frames while placing new photos, set VITE_PRINT_PLACEHOLDERS=on in
+// .env. Drop a file in public/images/ and set src to put the real photo up --
+// nothing else changes. If src is set but the file is missing, the print AND its
+// thread are removed together, so a typo can never leave a thread pointing at
+// nothing.
 //
 // Fields, all optional except id / anchor / tier:
 //   side    'left' | 'right' | 'auto'   which margin. 'auto' alternates.
@@ -138,4 +141,8 @@ const prints = [
   },
 ]
 
-export const marginalia = { prints }
+const showPlaceholders = import.meta.env.VITE_PRINT_PLACEHOLDERS === 'on'
+
+export const marginalia = {
+  prints: showPlaceholders ? prints : prints.filter(p => p.src),
+}

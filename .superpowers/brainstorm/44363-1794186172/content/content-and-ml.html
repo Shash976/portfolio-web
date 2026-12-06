@@ -1,0 +1,342 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.sx-grid.cards { grid-template-columns: repeat(2, 1fr); margin-bottom: 2rem; }
+@media (max-width: 900px) { .sx-grid.cards { grid-template-columns: 1fr; } }
+.sx-group { margin: 1.8rem 0 .3rem; }
+.sx-intro { color: var(--text-secondary); font-size: .9rem; margin-bottom: .9rem; max-width: 760px; }
+.sx-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+.sx-stage { position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; box-sizing: border-box; overflow: hidden; }
+.sx-stage * { box-sizing: border-box; }
+
+/* Content panels: plain on purpose, so only the words are being judged */
+.ct { background: #fff; color: #1b1b1b; padding: 24px 28px 26px; font: 15px/1.6 Georgia, serif; }
+.ct-hi { font-size: 19px; line-height: 1.45; margin-bottom: 14px; }
+.ct-h { font: 600 16px/1.3 'Inter Tight', sans-serif; margin-top: 14px; }
+.ct-t { margin-top: 2px; }
+.ct-tag { font: 12px 'JetBrains Mono', monospace; color: #7a7a7a; margin-top: 3px; }
+.ct-k { font: 600 11px 'JetBrains Mono', monospace; letter-spacing: .1em; color: #999; margin-top: 16px; }
+.ct-small { font-size: 14px; color: #444; margin-top: 12px; }
+
+/* M1 embedding map */
+.m1 { background: #0b0e17; color: #e8ebf2; font-family: 'Inter Tight', sans-serif; }
+.m1-hd { position: absolute; left: 30px; top: 26px; width: 330px; z-index: 2; }
+.m1-name { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.m1-line { font-size: 13.5px; line-height: 1.45; color: #9aa3b5; margin-top: 6px; }
+.m1-card { position: absolute; z-index: 2; left: 226px; top: 300px; width: 262px; background: #141a2a; border: 1px solid #4fd1c5; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #cfd5e2; }
+.m1-card b { display: block; color: #fff; font-size: 13.5px; margin-bottom: 3px; }
+.m1-card i { display: block; font: normal 10.5px 'JetBrains Mono', monospace; color: #4fd1c5; margin-bottom: 4px; letter-spacing: .06em; }
+.m1-ax { position: absolute; right: 22px; bottom: 16px; font: 10.5px 'JetBrains Mono', monospace; color: #4a5368; }
+
+/* M2 loss landscape */
+.m2 { background: #fbfbf8; color: #151515; font-family: 'Inter Tight', sans-serif; }
+.m2-hd { position: absolute; left: 30px; top: 26px; width: 360px; z-index: 2; }
+.m2-name { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.m2-line { font-size: 14px; line-height: 1.45; color: #4b4b4b; margin-top: 6px; }
+.m2-card { position: absolute; z-index: 2; left: 452px; top: 352px; width: 250px; background: #151515; color: #eee; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.45; }
+.m2-card b { display: block; color: #fff; font-size: 13.5px; margin-bottom: 2px; }
+
+/* M3 gridworld */
+.m3 { background: #f4f3ee; color: #161616; font-family: 'Inter Tight', sans-serif; padding: 14px 18px; }
+.m3-bar { display: flex; justify-content: space-between; font: 11px 'JetBrains Mono', monospace; color: #6c6c66; height: 22px; align-items: center; }
+.m3-grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); gap: 6px; height: 392px; margin-top: 6px; }
+.m3-t { border-radius: 8px; position: relative; padding: 8px 9px; font-size: 11.5px; line-height: 1.35; display: flex; flex-direction: column; justify-content: center; }
+.m3-t b { font-size: 13px; display: block; margin-bottom: 2px; }
+.m3-t small { font: 10px 'JetBrains Mono', monospace; color: #5c6b64; display: block; margin-top: 3px; }
+.m3-t .v { position: absolute; right: 7px; top: 5px; font: 9.5px 'JetBrains Mono', monospace; color: #5c6b64; }
+.m3-ar { display: flex; align-items: center; justify-content: center; }
+.m3-ar svg { width: 22px; height: 22px; }
+.m3-agent { position: absolute; right: 12px; top: 10px; width: 26px; height: 26px; border-radius: 7px; background: #161616; }
+.m3-agent::before, .m3-agent::after { content: ''; position: absolute; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: #f4f3ee; }
+.m3-agent::before { left: 6px; } .m3-agent::after { right: 6px; }
+
+/* M4 attention */
+.m4 { background: #fbfaf7; color: #161616; font-family: 'Inter Tight', sans-serif; }
+.m4-kick { position: absolute; left: 34px; top: 28px; font: 11px 'JetBrains Mono', monospace; letter-spacing: .1em; color: #9a978f; }
+.m4-left { position: absolute; left: 34px; top: 64px; width: 352px; }
+.m4-sent { font-family: 'Fraunces', Georgia, serif; font-size: 27px; line-height: 1.5; }
+.m4-sent .tk { box-shadow: inset 0 -4px 0 rgba(232,87,42,var(--w)); }
+.m4-sent .q { background: #161616; color: #fbfaf7; padding: 0 5px; border-radius: 4px; }
+.m4-right { position: absolute; right: 30px; top: 58px; width: 246px; }
+.m4-card { position: relative; background: #fff; border: 1px solid #e3dfd6; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.4; margin-bottom: 14px; color: #444; }
+.m4-card b { display: block; font-size: 14px; color: #161616; margin-bottom: 3px; }
+.m4-card i { display: block; font: normal 10.5px 'JetBrains Mono', monospace; color: #9a978f; margin-top: 5px; }
+.m4-card.on { border-color: #e8572a; box-shadow: 0 0 0 3px rgba(232,87,42,.18); }
+.m4-svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+.m4-foot { position: absolute; left: 34px; bottom: 24px; font: 11px 'JetBrains Mono', monospace; color: #9a978f; }
+
+/* M5 quantized */
+.m5 { background: #f2f0ea; color: #111; font-family: 'IBM Plex Mono', monospace; padding: 20px 28px; }
+.m5-bar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+.m5-seg { display: flex; align-items: center; gap: 0; border: 1.5px solid #111; }
+.m5-seg span { padding: 4px 10px; font-size: 12px; border-left: 1.5px solid #111; }
+.m5-seg span:first-child { border-left: 0; color: #666; }
+.m5-seg span.on { background: #ff4d00; color: #111; font-weight: 600; }
+.m5-cv { display: block; width: 664px; height: 168px; margin-top: 12px; image-rendering: pixelated; }
+.m5-cap { font-size: 11px; color: #555; margin-top: 7px; }
+.m5-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 16px; font-size: 11.5px; line-height: 1.45; border-top: 1.5px solid #111; padding-top: 10px; }
+.m5-cols b { display: block; font-size: 12.5px; margin-bottom: 3px; }
+.m5-cols i { display: block; font-style: normal; color: #777; margin-top: 4px; font-size: 10.5px; }
+</style>
+
+<h2>Content, take two. Then ML and RL, take two.</h2>
+<p class="subtitle">Top half: four ways to write the same page, in plain type so you're only judging the words. Bottom half: five new ML and RL designs. Pick any you like in either half.</p>
+
+<h3 class="sx-group">Four ways to write it</h3>
+<div class="sx-intro">All facts from your vault. Lines marked with a star come from your old college-app notes, so confirm them before they go live.</div>
+<div class="sx-grid cards" data-multiselect>
+
+  <div class="card" data-choice="content-stories" onclick="toggleSelect(this)">
+    <div class="ct">
+      <div class="ct-hi">Hi, I'm Shashwat. I study CS at Purdue, and I love automating things.*</div>
+      <div class="ct-h">My RL agent learned to cheat.</div>
+      <div class="ct-t">It was supposed to tune the 27 settings that decide how a chip gets built. It figured out it could fake lower power by asking for a slower clock. I fixed the reward, and the fake swing dropped from 46% to 1.4%.</div>
+      <div class="ct-tag">eda-rl, open source / ParaScalr, summer 2026</div>
+      <div class="ct-h">478 MB down to 78.</div>
+      <div class="ct-t">Chronos-2 is a forecasting model. I gave each layer only as many bits as it could handle, and it came out six times smaller with under 1% more error.</div>
+      <div class="ct-tag">BirlaAI, summer 2026</div>
+      <div class="ct-h">Software that reads a biosensor as well as a person does.</div>
+      <div class="ct-t">ECLStat matched the manual method within 1% across 300 images. It became a published paper and a filed patent.</div>
+      <div class="ct-tag">Computers in Biology and Medicine, 2025</div>
+    </div>
+    <div class="card-body"><h3>Stories</h3><p>Each item opens on what happened, not where. The company is a footnote.</p></div>
+  </div>
+
+  <div class="card" data-choice="content-questions" onclick="toggleSelect(this)">
+    <div class="ct">
+      <div class="ct-hi">Shashwat Goel, CS at Purdue. A few questions I've spent my time on:</div>
+      <div class="ct-h">How small can a forecasting model get before it stops being right?</div>
+      <div class="ct-t">About six times smaller. I took Chronos-2 from 478 MB to 78 MB with under 1% more error across 29 datasets.</div>
+      <div class="ct-tag">BirlaAI, summer 2026</div>
+      <div class="ct-h">Can reinforcement learning tune how a chip gets built?</div>
+      <div class="ct-t">Yes, once you stop it cheating. My agent learned to fake low power with a slower clock until I fixed the reward.</div>
+      <div class="ct-tag">eda-rl / ParaScalr, summer 2026</div>
+      <div class="ct-h">Can software read a biosensor image as well as a trained person?</div>
+      <div class="ct-t">Within 1%, across 300 images. That became ECLStat: a published paper and a filed patent.</div>
+      <div class="ct-tag">Computers in Biology and Medicine, 2025</div>
+      <div class="ct-k">ASKING NOW</div>
+      <div class="ct-small">Can you pull one instrument cleanly out of a full orchestra recording?</div>
+    </div>
+    <div class="card-body"><h3>Questions</h3><p>Each project is the question you were chasing, then the answer. Shows how you think, not just what you did.</p></div>
+  </div>
+
+  <div class="card" data-choice="content-spoken" onclick="toggleSelect(this)">
+    <div class="ct">
+      <div class="ct-hi">Hey, I'm Shashwat.</div>
+      <div class="ct-t">I'm a CS student at Purdue with an ECE minor, which mostly means I like it when code has to deal with real hardware.</div>
+      <div class="ct-t" style="margin-top:12px">This summer I did two internships. At ParaScalr I built eda-rl, an open-source tool that uses reinforcement learning to tune how chips get built, and spent a good part of it catching my agent cheating. At BirlaAI I made a forecasting model six times smaller without it getting noticeably worse.</div>
+      <div class="ct-t" style="margin-top:12px">Before Purdue I worked in a research lab in India, where I built ECLStat, which reads biosensor images about as accurately as a person does. It's now a published paper and a filed patent.</div>
+      <div class="ct-t" style="margin-top:12px">Right now I'm separating instruments out of orchestra recordings, and working on physics-informed neural nets with Stratolaunch. Outside of that: trumpet, keyboard, guitar, and a lot of anime.*</div>
+    </div>
+    <div class="card-body"><h3>Spoken intro</h3><p>Four short paragraphs, the way you'd say it at a career fair. The most human of the four, and the least scannable.</p></div>
+  </div>
+
+  <div class="card" data-choice="content-now" onclick="toggleSelect(this)">
+    <div class="ct">
+      <div class="ct-hi">Shashwat Goel. CS at Purdue, ECE minor. West Lafayette, by way of Hyderabad.</div>
+      <div class="ct-k">NOW / FALL 2026</div>
+      <div class="ct-t">Pulling single instruments out of orchestra recordings, with Purdue's AI for Music team.</div>
+      <div class="ct-t">Physics-informed neural nets for airfoils, with Stratolaunch through The Data Mine.</div>
+      <div class="ct-k">THIS SUMMER</div>
+      <div class="ct-t">Built eda-rl at ParaScalr: RL that tunes chip builds. Caught it cheating, fixed the reward.</div>
+      <div class="ct-t">Made Chronos-2 six times smaller at BirlaAI, with under 1% more error.</div>
+      <div class="ct-k">BEFORE PURDUE</div>
+      <div class="ct-t">ECLStat: published 2025, patent filed.</div>
+      <div class="ct-k">OFF HOURS</div>
+      <div class="ct-t">Trumpet, keyboard, guitar. Anime. Sports from countries I've never lived in.*</div>
+    </div>
+    <div class="card-body"><h3>Now and then</h3><p>Ordered by time, starting with what you're doing this semester. Reads like a status update, not a resume.</p></div>
+  </div>
+
+</div>
+
+<h3 class="sx-group">ML and RL, take two</h3>
+<div class="sx-intro">Each one has a single interaction that comes from your actual work. They all use the Stories wording, cut down.</div>
+<div class="sx-grid cards" data-multiselect>
+
+  <div class="card" data-choice="ml-embedding" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage m1">
+      <svg id="m1svg" width="720" height="450" style="position:absolute;left:0;top:0"></svg>
+      <div class="m1-hd"><div class="m1-name">Shashwat Goel</div><div class="m1-line">Everything I've worked on, as an embedding. Things that sit close together are related. Hover any point.</div></div>
+      <div class="m1-card"><i>EDA-RL / PARASCALR 2026</i><b>My RL agent learned to cheat.</b>It faked low power with a slower clock. Fixing the reward cut that from 46% to 1.4%.</div>
+      <div class="m1-ax">t-SNE of my work, perplexity 30</div>
+    </div></div>
+    <div class="card-body"><h3>Embedding map</h3><p>Your work as a t-SNE scatter: chips, model compression, biosensing and music as glowing clusters. Turns "your background is all over the place" into a map of how it connects.</p></div>
+  </div>
+
+  <div class="card" data-choice="ml-loss-landscape" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage m2">
+      <svg id="m2svg" width="720" height="450" style="position:absolute;left:0;top:0"></svg>
+      <div class="m2-hd"><div class="m2-name">Shashwat Goel</div><div class="m2-line">CS at Purdue. Below is how I got here, one gradient step at a time. Still going downhill.</div></div>
+      <div class="m2-card"><b>My RL agent learned to cheat.</b>eda-rl faked low power with a slower clock until I fixed the reward. ParaScalr, 2026.</div>
+    </div></div>
+    <div class="card-body"><h3>Loss landscape</h3><p>A topographic loss surface with your path descending it, 2023 to now. The minimum is labelled "not converged yet". Calm, cartographic, and the joke lands for ML people.</p></div>
+  </div>
+
+  <div class="card" data-choice="ml-gridworld" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage m3">
+      <div class="m3-bar"><span>gridworld / episode 1 / step 0</span><span>arrow keys move the agent</span></div>
+      <div class="m3-grid" id="m3grid"></div>
+    </div></div>
+    <div class="card-body"><h3>Gridworld</h3><p>A bento layout that is secretly an RL environment. Tiles are shaded by value, arrows show the policy, and there's a trap tile for the reward hack. Visitors can walk the agent to "say hi".</p></div>
+  </div>
+
+  <div class="card" data-choice="ml-attention" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage m4" id="m4stage">
+      <svg class="m4-svg" id="m4svg" width="720" height="450"></svg>
+      <div class="m4-kick">SHASHWAT GOEL / CS AT PURDUE</div>
+      <div class="m4-left"><div class="m4-sent" id="m4sent">Hi, I'm Shashwat. I make models <span class="tk" style="--w:.3">smaller</span>, train <span class="q" id="m4q">agents</span> to <span class="tk" style="--w:.7">tune</span> <span class="tk" style="--w:.9">chips</span>, and write software that <span class="tk" style="--w:.1">reads</span> <span class="tk" style="--w:.12">biosensors</span>.</div></div>
+      <div class="m4-right">
+        <div class="m4-card on" data-w=".82"><b>My RL agent learned to cheat.</b>Faked low power with a slower clock until I fixed the reward.<i>eda-rl / ParaScalr 2026</i></div>
+        <div class="m4-card" data-w=".14"><b>478 MB down to 78.</b>Chronos-2, six times smaller, under 1% more error.<i>BirlaAI 2026</i></div>
+        <div class="m4-card" data-w=".04"><b>Reads a biosensor like a person.</b>Within 1% across 300 images. Published, patent filed.<i>ECLStat 2025</i></div>
+      </div>
+      <div class="m4-foot">hover any word to see what it attends to</div>
+    </div></div>
+    <div class="card-body"><h3>Attention</h3><p>Your intro sentence is the whole hero. Hover a word and attention lines run to the work it relates to, weighted. Typographic and quiet until you touch it.</p></div>
+  </div>
+
+  <div class="card" data-choice="ml-quantized" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage m5">
+      <div class="m5-bar"><span>shashwat goel / cs @ purdue</span><div class="m5-seg"><span>precision</span><span>32</span><span>8</span><span class="on">4</span><span>2</span></div></div>
+      <canvas class="m5-cv" id="m5cv" width="332" height="84"></canvas>
+      <div class="m5-cap">This page is running at 4 bits. Slide to 32 to see it normally. Chronos-2 runs at 2 to 16 bits a layer, and is six times smaller for it.</div>
+      <div class="m5-cols">
+        <div><b>My RL agent learned to cheat.</b>It faked low power with a slower clock until I fixed the reward.<i>eda-rl / ParaScalr 2026</i></div>
+        <div><b>478 MB down to 78.</b>Chronos-2, six times smaller, under 1% more error.<i>BirlaAI 2026</i></div>
+        <div><b>Reads a biosensor like a person.</b>Within 1% across 300 images. Published, patent filed.<i>ECLStat 2025</i></div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Quantized</h3><p>The whole site is rendered in 1-bit dither, with a precision slider. Drag it down and the page gets crunchier, the way your models do. The interaction is your BirlaAI work.</p></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss(r) { var u = r() || 1e-9, v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  /* M1: embedding */
+  (function () {
+    var s = document.getElementById('m1svg'); if (!s) return; var r = rng(7);
+    for (var i = 0; i < 160; i++) el('circle', { cx: r() * 720, cy: r() * 450, r: 1.2, fill: '#2a3247' }, s);
+    var C = [
+      { n: 'CHIPS + EDA', c: '#4fd1c5', x: 175, y: 250, p: [['eda-rl', 0, 0], ['Yosys', -48, 30], ['OpenROAD', 30, 44], ['LinUCB', -60, -22]] },
+      { n: 'MODEL COMPRESSION', c: '#f6ad55', x: 420, y: 205, p: [['Chronos-2', 0, 0], ['TimesFM-2.5', 50, 28], ['mixed precision', -70, 34], ['INT8', 34, -32]] },
+      { n: 'BIOSENSING', c: '#f687b3', x: 600, y: 345, p: [['ECLStat', 0, 0], ['HealthSense', -40, 36], ['patent', 40, -30], ['OpenCV', -66, -18]] },
+      { n: 'MUSIC + AUDIO', c: '#a78bfa', x: 610, y: 120, p: [['source separation', -30, 0], ['Demucs', 40, 30], ['trumpet', -40, 38], ['guitar', 30, -30]] }
+    ];
+    C.forEach(function (k) {
+      var g = el('radialGradient', { id: 'g' + k.n.length, cx: '50%', cy: '50%', r: '50%' }, s);
+      for (var i = 0; i < 46; i++) el('circle', { cx: k.x + gauss(r) * 40, cy: k.y + gauss(r) * 30, r: 1.4 + r() * 1.8, fill: k.c, 'fill-opacity': .18 + r() * .35 }, s);
+      el('text', { x: k.x - 40, y: k.y - 62, fill: k.c, 'font-size': 10.5, 'font-family': 'JetBrains Mono, monospace', 'letter-spacing': 1.5 }, s).textContent = k.n;
+      k.p.forEach(function (p, j) {
+        var x = k.x + p[1], y = k.y + p[2];
+        el('circle', { cx: x, cy: y, r: j === 0 ? 5.5 : 3.5, fill: k.c }, s);
+        if (j === 0) el('circle', { cx: x, cy: y, r: 12, fill: 'none', stroke: k.c, 'stroke-opacity': .5 }, s);
+        el('text', { x: x + 8, y: y + 4, fill: '#e8ebf2', 'font-size': j === 0 ? 12 : 10.5, 'font-family': 'JetBrains Mono, monospace' }, s).textContent = p[0];
+      });
+    });
+    el('line', { x1: 175, y1: 262, x2: 240, y2: 300, stroke: '#4fd1c5', 'stroke-opacity': .7 }, s);
+  })();
+
+  /* M2: loss landscape */
+  (function () {
+    var s = document.getElementById('m2svg'); if (!s) return;
+    var cx = 548, cy = 292;
+    for (var k = 1; k <= 17; k++) {
+      var d = '', r0 = 15 * k;
+      for (var a = 0; a <= Math.PI * 2 + .01; a += .04) {
+        var r = r0 * (1 + .1 * Math.sin(3 * a + k * .4) + .06 * Math.cos(5 * a - k * .3));
+        d += (a ? 'L' : 'M') + (cx + r * 1.55 * Math.cos(a)).toFixed(1) + ',' + (cy + r * .82 * Math.sin(a)).toFixed(1);
+      }
+      el('path', { d: d + 'Z', fill: 'none', stroke: '#3a5a82', 'stroke-opacity': (.55 - k * .025).toFixed(2), 'stroke-width': k % 4 === 0 ? 1.3 : .8 }, s);
+    }
+    var P = [[70, 372, '2023', 'Sensome app', 1], [168, 312, '2024', 'patent filed', -1], [262, 344, '2025', 'ECLStat published', 1], [330, 262, '2025', 'moved to Purdue', -1], [420, 300, '2026', 'eda-rl', 1], [484, 268, '2026', 'Chronos-2, 6x smaller', -1], [540, 292, 'now', 'not converged yet', 1]];
+    var d = P.map(function (p, i) { return (i ? 'L' : 'M') + p[0] + ',' + p[1]; }).join('');
+    el('path', { d: d, fill: 'none', stroke: '#e0442b', 'stroke-width': 2, 'stroke-dasharray': '1 0' }, s);
+    P.forEach(function (p, i) {
+      el('circle', { cx: p[0], cy: p[1], r: i === 4 ? 6.5 : 4, fill: i === 4 ? '#e0442b' : '#151515', stroke: '#fbfbf8', 'stroke-width': 1.5 }, s);
+      var t = el('text', { x: p[0] - 10, y: p[1] + (p[4] > 0 ? 20 : -12), 'font-size': 11, 'font-family': 'JetBrains Mono, monospace', fill: '#151515' }, s);
+      t.textContent = p[2] + ' / ' + p[3];
+    });
+    el('line', { x1: 424, y1: 305, x2: 470, y2: 352, stroke: '#151515' }, s);
+  })();
+
+  /* M3: gridworld */
+  (function () {
+    var g = document.getElementById('m3grid'); if (!g) return;
+    var A = { r: '<path d="M6 12h12M13 7l5 5-5 5"/>', d: '<path d="M12 6v12M7 13l5 5 5-5"/>' };
+    function val(r, c) { var dist = (3 - r) + (5 - c); return Math.max(.05, 1 - dist / 8); }
+    function tint(v) { var a = [244, 243, 238], b = [150, 214, 189]; return 'rgb(' + a.map(function (x, i) { return Math.round(x + (b[i] - x) * v); }).join(',') + ')'; }
+    var T = {
+      '0,0': { span: 2, h: '<b style="font-size:21px;letter-spacing:-.02em">Shashwat Goel</b>CS at Purdue. The agent starts here.<div class="m3-agent"></div>', start: 1 },
+      '0,3': { h: '<b>eda-rl</b>My RL agent learned to cheat.<small>ParaScalr 2026</small>' },
+      '0,5': { h: '<b>slow the clock</b>Fake low power. The reward hack I caught.<small>reward -1</small>', trap: 1 },
+      '1,4': { h: '<b>478 MB to 78</b>Chronos-2, six times smaller.<small>BirlaAI 2026</small>' },
+      '2,1': { h: '<b>ECLStat</b>Reads a biosensor like a person.<small>published 2025</small>' },
+      '3,2': { span: 2, h: '<b>Now</b>Pulling instruments out of orchestra recordings. Physics-informed nets with Stratolaunch.' },
+      '3,5': { h: '<b style="font-size:16px">say hi</b>email / github / linkedin<small style="color:#e9fff6">reward +1</small>', goal: 1 }
+    };
+    var pol = { '0,2': 'r', '0,4': 'd', '1,0': 'd', '1,1': 'd', '1,2': 'r', '1,3': 'r', '1,5': 'd', '2,0': 'r', '2,2': 'r', '2,3': 'r', '2,4': 'r', '2,5': 'd', '3,0': 'r', '3,1': 'r', '3,4': 'r' };
+    var skip = {};
+    for (var r = 0; r < 4; r++) for (var c = 0; c < 6; c++) {
+      var k = r + ',' + c; if (skip[k]) continue;
+      var d = document.createElement('div'); var t = T[k]; var v = val(r, c);
+      if (t) {
+        d.className = 'm3-t'; d.innerHTML = t.h + (t.goal || t.trap || t.start ? '' : '<span class="v">V=' + v.toFixed(2) + '</span>');
+        d.style.background = t.trap ? '#ffd9cf' : t.goal ? '#1f8f6a' : tint(v);
+        if (t.goal) { d.style.color = '#fff'; }
+        if (t.span) { d.style.gridColumn = 'span ' + t.span; for (var j = 1; j < t.span; j++) skip[r + ',' + (c + j)] = 1; }
+        if (t.start) d.style.background = '#fff';
+      } else {
+        d.className = 'm3-t m3-ar'; d.style.background = tint(v);
+        d.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#3f8c70" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (A[pol[k] || 'r']) + '</svg>';
+      }
+      g.appendChild(d);
+    }
+  })();
+
+  /* M4: attention lines, drawn from layout positions */
+  function drawM4() {
+    var st = document.getElementById('m4stage'), s = document.getElementById('m4svg'), q = document.getElementById('m4q'); if (!st) return;
+    while (s.firstChild) s.removeChild(s.firstChild);
+    function pos(e) { var x = 0, y = 0; while (e && e !== st) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { x: x, y: y }; }
+    var qp = pos(q), yb = qp.y + q.offsetHeight + 4, port = 400;
+    el('path', { d: 'M' + qp.x + ',' + yb + ' L' + port + ',' + yb, fill: 'none', stroke: '#e8572a', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, s);
+    st.querySelectorAll('.m4-card').forEach(function (c) {
+      var w = +c.dataset.w, p = pos(c), x1 = p.x, y1 = p.y + c.offsetHeight / 2;
+      el('path', { d: 'M' + port + ',' + yb + ' C' + (port + 30) + ',' + yb + ' ' + (x1 - 30) + ',' + y1 + ' ' + x1 + ',' + y1, fill: 'none', stroke: '#e8572a', 'stroke-width': (1 + 7 * w).toFixed(1), 'stroke-opacity': (.2 + .75 * w).toFixed(2), 'stroke-linecap': 'round' }, s);
+      el('text', { x: x1 - 34, y: y1 - 6, 'font-size': 10.5, 'font-family': 'JetBrains Mono, monospace', fill: '#e8572a' }, s).textContent = w.toFixed(2);
+    });
+  }
+
+  /* M5: ordered dither */
+  function drawM5() {
+    var cv = document.getElementById('m5cv'); if (!cv) return; var x = cv.getContext('2d'), W = cv.width, H = cv.height;
+    var gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#141414'); gr.addColorStop(.6, '#5c5c5c'); gr.addColorStop(1, '#2c2c2c');
+    x.fillStyle = gr; x.fillRect(0, 0, W, H);
+    var rg = x.createRadialGradient(W * .62, H * .05, 2, W * .62, H * .05, 46); rg.addColorStop(0, 'rgba(255,255,255,.5)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#fff'; x.font = '31px "Archivo Black", sans-serif'; x.textBaseline = 'middle'; x.fillText('SHASHWAT GOEL', 8, H / 2 + 2);
+    var im = x.getImageData(0, 0, W, H), d = im.data, B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (var yy = 0; yy < H; yy++) for (var xx = 0; xx < W; xx++) {
+      var i = (yy * W + xx) * 4, l = (d[i] + d[i + 1] + d[i + 2]) / 765, on = l > (B[(yy % 4) * 4 + xx % 4] + .5) / 16;
+      d[i] = on ? 242 : 17; d[i + 1] = on ? 240 : 17; d[i + 2] = on ? 234 : 17;
+    }
+    x.putImageData(im, 0, 0);
+  }
+
+  function fit() {
+    document.querySelectorAll('.sx-frame').forEach(function (f) { var st = f.querySelector('.sx-stage'); if (st) st.style.transform = 'scale(' + (f.clientWidth / 720) + ')'; });
+  }
+  function all() { fit(); drawM4(); drawM5(); }
+  window.addEventListener('resize', fit);
+  all();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+  setTimeout(all, 400);
+})();
+</script>

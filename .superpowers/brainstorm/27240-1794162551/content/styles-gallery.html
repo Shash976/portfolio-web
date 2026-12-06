@@ -1,0 +1,375 @@
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bangers&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Jost:wght@400;500;700&family=Monoton&family=Nunito:wght@700;900&family=Shippori+Mincho:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap');
+
+.sx-grid.cards { grid-template-columns: repeat(2, 1fr); margin-bottom: 2rem; }
+@media (max-width: 900px) { .sx-grid.cards { grid-template-columns: 1fr; } }
+.sx-group { margin: 1.6rem 0 .6rem; }
+.sx-frame { position: relative; overflow: hidden; aspect-ratio: 16 / 10; }
+.sx-stage { position: absolute; top: 0; left: 0; width: 720px; height: 450px; transform-origin: 0 0; box-sizing: border-box; overflow: hidden; }
+.sx-stage * { box-sizing: border-box; }
+
+/* 1 Swiss */
+.s1 { background: #fff; color: #111; font-family: 'Inter Tight', Helvetica, Arial, sans-serif; padding: 28px 36px; }
+.s1-top { display: flex; gap: 56px; font-size: 12px; border-top: 2px solid #111; padding-top: 8px; }
+.s1-name { font-size: 104px; font-weight: 700; letter-spacing: -.045em; line-height: .86; margin-top: 30px; }
+.s1-line { font-size: 17px; line-height: 1.4; max-width: 380px; margin-top: 20px; }
+.s1-red { position: absolute; right: 40px; top: 70px; width: 170px; height: 170px; background: #e2231a; border-radius: 50%; }
+.s1-cols { position: absolute; left: 36px; right: 36px; bottom: 26px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; font-size: 13px; line-height: 1.4; border-top: 2px solid #111; padding-top: 10px; }
+.s1-cols b { display: block; font-size: 15px; }
+.s1-cols span { color: #e2231a; }
+
+/* 2 Editorial */
+.s2 { background: #f3eee4; color: #1b1a17; padding: 22px 36px; font-family: 'Fraunces', Georgia, serif; }
+.s2-mast { display: flex; justify-content: space-between; font: 11px 'JetBrains Mono', monospace; letter-spacing: .12em; border-bottom: 1px solid #1b1a17; padding-bottom: 6px; }
+.s2-h { font-size: 44px; line-height: 1.03; font-weight: 600; letter-spacing: -.01em; margin: 18px 0 10px; max-width: 600px; }
+.s2-dek { font-style: italic; font-size: 17px; color: #4a463f; }
+.s2-body { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 22px; margin-top: 18px; font: 12.5px/1.55 Georgia, serif; }
+.s2-drop::first-letter { float: left; font-family: 'Fraunces', serif; font-size: 46px; line-height: .85; padding: 4px 6px 0 0; color: #c2401b; }
+.s2-quote { font-family: 'Fraunces', serif; font-size: 19px; line-height: 1.25; border-top: 3px solid #c2401b; padding-top: 8px; color: #c2401b; }
+.s2-quote small { display: block; margin-top: 8px; font: 11px 'JetBrains Mono', monospace; color: #6b655b; }
+
+/* 3 Wabi-sabi */
+.s3 { background: #ebe5d9; color: #3b3631; font-family: 'Shippori Mincho', serif; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.s3-name { font-size: 30px; letter-spacing: .1em; margin-top: 14px; }
+.s3-line { font-size: 14px; color: #6b645b; margin-top: 8px; }
+.s3-items { display: flex; gap: 40px; font-size: 12px; color: #6b645b; margin-top: 30px; letter-spacing: .05em; }
+.s3-items b { display: block; font-weight: 600; color: #3b3631; font-size: 13px; margin-bottom: 2px; }
+
+/* 4 Neo-brutalism */
+.s4 { background: #f5f0e1; color: #000; font-family: 'Space Grotesk', sans-serif; padding: 34px; }
+.s4-name { display: inline-block; font-family: 'Archivo Black', sans-serif; font-size: 56px; line-height: 1; background: #ff90e8; border: 3px solid #000; box-shadow: 7px 7px 0 #000; padding: 12px 18px; transform: rotate(-1.5deg); }
+.s4-line { margin-top: 26px; background: #fff; border: 3px solid #000; box-shadow: 5px 5px 0 #000; padding: 12px 14px; font-size: 17px; font-weight: 500; width: 360px; line-height: 1.35; }
+.s4-stk { position: absolute; width: 196px; border: 3px solid #000; box-shadow: 5px 5px 0 #000; padding: 10px 12px; font-size: 13px; font-weight: 500; line-height: 1.3; }
+.s4-stk b { display: block; font-family: 'Archivo Black', sans-serif; font-size: 18px; font-weight: 400; margin-bottom: 3px; }
+.s4-btn { position: absolute; left: 34px; bottom: 36px; background: #000; color: #fff; font-family: 'Archivo Black', sans-serif; font-size: 18px; padding: 12px 24px; box-shadow: 5px 5px 0 #ff90e8; }
+
+/* 5 Manga */
+.s5 { background: #fff; padding: 12px; display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; color: #000; font-family: 'Bangers', cursive; }
+.s5-pn { border: 4px solid #000; position: relative; overflow: hidden; background: #fff; }
+.s5-p1 { grid-row: 1 / 3; background: repeating-conic-gradient(from 0deg at 50% 52%, #000 0deg 1.4deg, #fff 1.4deg 7deg); }
+.s5-p1::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 40% at 50% 52%, #fff 70%, rgba(255,255,255,0) 100%); }
+.s5-name { position: absolute; z-index: 1; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 66px; line-height: .92; letter-spacing: .02em; transform: rotate(-5deg); color: #000; }
+.s5-cap { position: absolute; z-index: 1; top: 10px; left: 10px; background: #fff; border: 3px solid #000; font: 700 12px 'Space Grotesk', sans-serif; padding: 4px 8px; letter-spacing: .06em; }
+.s5-tone { background-image: radial-gradient(#000 1.3px, transparent 1.7px); background-size: 9px 9px; background-color: #fff; }
+.s5-tone::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,.9) 30%, rgba(255,255,255,.2)); }
+.s5-bub { position: absolute; z-index: 1; background: #fff; border: 3px solid #000; border-radius: 50%; padding: 18px 20px; font-size: 21px; line-height: 1.05; text-align: center; }
+.s5-sfx { position: absolute; z-index: 1; font-size: 40px; color: #ff2e63; -webkit-text-stroke: 2px #000; transform: rotate(-12deg); }
+.s5-foot { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; background: #000; color: #fff; font: 600 12px 'Space Grotesk', sans-serif; padding: 6px 10px; letter-spacing: .04em; }
+
+/* 6 Synthwave */
+.s6 { background: linear-gradient(#12002b 0%, #2d0a4e 40%, #7a1667 62%, #12002b 62.2%); font-family: 'JetBrains Mono', monospace; }
+.s6-sun { position: absolute; left: 50%; top: 96px; width: 210px; height: 210px; margin-left: -105px; border-radius: 50%; background: linear-gradient(#ffe36e, #ff6b9a 60%, #d12dbb);
+  -webkit-mask: linear-gradient(#000 52%, transparent 52% 56%, #000 56% 65%, transparent 65% 69%, #000 69% 77%, transparent 77% 82%, #000 82% 88%, transparent 88% 94%, #000 94%);
+          mask: linear-gradient(#000 52%, transparent 52% 56%, #000 56% 65%, transparent 65% 69%, #000 69% 77%, transparent 77% 82%, #000 82% 88%, transparent 88% 94%, #000 94%); }
+.s6-floor { position: absolute; left: -60%; right: -60%; top: 279px; height: 420px; background-color: #12002b; background-image: linear-gradient(#ff3fd8 2px, transparent 2px), linear-gradient(90deg, #ff3fd8 2px, transparent 2px); background-size: 64px 40px; transform: perspective(200px) rotateX(62deg); transform-origin: top; }
+.s6-name { position: absolute; top: 26px; width: 100%; text-align: center; font-family: 'Monoton', cursive; font-size: 46px; color: #fff; text-shadow: 0 0 8px #ff3fd8, 0 0 22px #ff3fd8; letter-spacing: .04em; }
+.s6-sub { position: absolute; top: 88px; width: 100%; text-align: center; color: #6ff3ff; font-size: 13px; letter-spacing: .32em; text-shadow: 0 0 8px #6ff3ff; }
+.s6-tracks { position: absolute; bottom: 28px; width: 100%; display: flex; justify-content: center; gap: 14px; }
+.s6-tracks span { background: rgba(18,0,43,.85); border: 1px solid #6ff3ff; color: #fff; font-size: 13px; letter-spacing: .1em; padding: 7px 12px; text-shadow: 0 0 6px #ff3fd8; }
+
+.s6-name, .s6-sub, .s6-tracks { z-index: 2; }
+
+/* 7 Y2K */
+.s7 { background: radial-gradient(circle at 28% 18%, #fff 0, #d6ecff 34%, #9fcaf3 70%, #7fb0e8); font-family: 'Nunito', sans-serif; padding: 34px 36px; }
+.s7-name { font-weight: 900; font-size: 62px; line-height: 1; background: linear-gradient(#ffffff 0%, #cbd5df 44%, #6c7a89 50%, #eef2f6 74%, #97a5b3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 1.5px #43526a; filter: drop-shadow(3px 4px 0 rgba(30,70,140,.3)); }
+.s7-line { font-size: 17px; color: #14304e; font-weight: 700; width: 330px; margin-top: 14px; line-height: 1.35; }
+.s7-btns { position: absolute; left: 36px; bottom: 40px; display: flex; gap: 10px; }
+.s7-btn { padding: 9px 18px; border-radius: 999px; background: linear-gradient(#ecfcff 0%, #95e2ff 48%, #2fb4ef 52%, #85d8ff 100%); border: 2px solid #1d84c6; color: #063a5c; font-weight: 900; font-size: 14px; box-shadow: inset 0 1px 0 #fff, 0 3px 6px rgba(0,60,120,.3); }
+.s7-win { position: absolute; right: 34px; top: 112px; width: 292px; border-radius: 12px; border: 2px solid #4f88cf; background: rgba(255,255,255,.78); box-shadow: 0 8px 20px rgba(40,80,160,.25); overflow: hidden; }
+.s7-bar { background: linear-gradient(#c6e7ff, #64aaee); color: #0d2a4a; font-weight: 900; font-size: 12px; padding: 6px 10px; }
+.s7-row { padding: 9px 12px; font-size: 13px; color: #14304e; font-weight: 700; border-top: 1px dashed #9cc3ea; }
+.s7-row span { display: block; font-weight: 700; color: #4a6a8c; font-size: 12px; }
+
+/* 8 Datasheet */
+.s8 { background: #fff; color: #111; font-family: 'IBM Plex Sans', sans-serif; padding: 18px 28px; }
+.s8-hd { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #c8102e; padding-bottom: 6px; font: 11px 'IBM Plex Mono', monospace; }
+.s8-hd b { font: 600 24px 'IBM Plex Sans', sans-serif; letter-spacing: -.01em; }
+.s8-title { font-size: 14px; font-weight: 600; margin: 8px 0 12px; }
+.s8-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; }
+.s8-sec { font: 600 11px 'IBM Plex Mono', monospace; color: #c8102e; letter-spacing: .08em; border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-bottom: 7px; }
+.s8-li { font-size: 12.5px; line-height: 1.35; padding-left: 13px; position: relative; margin-bottom: 6px; }
+.s8-li::before { content: ''; position: absolute; left: 0; top: 6px; width: 6px; height: 6px; background: #111; }
+.s8-tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+.s8-tbl td { border: 1px solid #bbb; padding: 4px 6px; vertical-align: top; }
+.s8-tbl td:first-child { font-family: 'IBM Plex Mono', monospace; background: #f2f2f2; width: 92px; }
+
+/* 10 Liner notes */
+.s10 { background: #1a1816; color: #efe7d6; font-family: 'Jost', sans-serif; }
+.s10-disc { position: absolute; left: 112px; top: 100px; width: 250px; height: 250px; border-radius: 50%; background: radial-gradient(circle, #e8572a 0 18%, #111 18.5% 20%, transparent 20%), repeating-radial-gradient(circle, #141414 0 2px, #222 2px 4px); box-shadow: 0 0 0 1px #333; }
+.s10-sleeve { position: absolute; left: 24px; top: 95px; width: 260px; height: 260px; background: #d9482b; color: #f4ead6; padding: 18px; }
+.s10-sleeve b { display: block; font-size: 96px; font-weight: 700; line-height: .9; letter-spacing: -.03em; }
+.s10-sleeve span { position: absolute; left: 18px; bottom: 16px; font-size: 12px; letter-spacing: .25em; }
+.s10-r { position: absolute; left: 392px; right: 30px; top: 40px; }
+.s10-name { font-size: 20px; font-weight: 500; letter-spacing: .3em; }
+.s10-sub { font-size: 12px; color: #a59c8b; margin: 4px 0 18px; letter-spacing: .05em; }
+.s10-side { font-size: 11px; letter-spacing: .25em; color: #e8572a; margin: 12px 0 6px; }
+.s10-tr { display: grid; grid-template-columns: 26px 1fr auto; font-size: 13.5px; line-height: 1.75; border-bottom: 1px solid #2f2b27; }
+.s10-tr i { font-style: normal; color: #a59c8b; }
+.s10-cred { position: absolute; left: 392px; right: 30px; bottom: 26px; font-size: 11px; color: #8d8577; line-height: 1.5; }
+
+/* 11 Bento */
+.s11 { background: #efeee9; padding: 14px; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px; font-family: 'Inter Tight', sans-serif; color: #151515; }
+.s11-t { background: #fff; border-radius: 16px; padding: 14px; position: relative; overflow: hidden; }
+.s11-k { font: 10.5px 'JetBrains Mono', monospace; letter-spacing: .08em; color: #8a877f; margin-bottom: 6px; }
+.s11-gh { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-top: 6px; }
+.s11-gh i { aspect-ratio: 1; border-radius: 2px; background: #e4e2db; }
+.s11-gh i.a { background: #9be9a8; } .s11-gh i.b { background: #40c463; } .s11-gh i.c { background: #216e39; }
+</style>
+
+<h2>Eleven more styles</h2>
+<p class="subtitle">Same facts in every one, and they all lead with this summer's internships and ECLStat. Nothing you've left, nothing from middle school. Click every one you like; you can pick several.</p>
+
+<h3 class="sx-group">Quiet</h3>
+<div class="sx-grid cards" data-multiselect>
+
+  <div class="card" data-choice="swiss" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s1">
+      <div class="s1-top"><span>Shashwat Goel</span><span>Computer Science, Purdue</span><span>West Lafayette, IN</span></div>
+      <div class="s1-red"></div>
+      <div class="s1-name">Shashwat<br>Goel</div>
+      <div class="s1-line">I make ML models smaller, and use RL to tune how chips get built.</div>
+      <div class="s1-cols">
+        <div><b>ParaScalr</b>RL that tunes 27 chip build settings <span>2026</span></div>
+        <div><b>BirlaAI</b>Chronos-2, 478 MB to 78 MB <span>2026</span></div>
+        <div><b>ECLStat</b>Published, patent filed <span>2025</span></div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Swiss</h3><p>Strict grid, one red, huge type. Reads as precise and confident. Nothing to figure out.</p></div>
+  </div>
+
+  <div class="card" data-choice="editorial" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s2">
+      <div class="s2-mast"><span>PROFILE</span><span>PURDUE / COMPUTER SCIENCE</span><span>FALL 2026</span></div>
+      <div class="s2-h">He shrinks ML models and teaches RL to tune chips.</div>
+      <div class="s2-dek">Shashwat Goel, a CS student at Purdue, spent summer 2026 doing both.</div>
+      <div class="s2-body">
+        <div class="s2-drop">At ParaScalr he built eda-rl, which uses contextual bandits to tune 27 Yosys and OpenROAD settings for a chip build.</div>
+        <div>At BirlaAI he made Chronos-2 six times smaller, 478 MB to 78 MB, with under 1% more error. His ECLStat paper is published, and its patent is filed.</div>
+        <div class="s2-quote">"I'm sort of a mixture of the stereotypical nerd and the jacked jock."<small>from his own intro</small></div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Editorial</h3><p>A magazine profile about you. Big headline, a pull quote in your own words. Story first.</p></div>
+  </div>
+
+  <div class="card" data-choice="wabi-sabi" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s3">
+      <svg width="170" height="170" viewBox="0 0 170 170">
+        <path d="M118 22 C 70 4, 18 34, 20 88 C 22 138, 82 160, 124 136 C 156 118, 160 74, 140 46" fill="none" stroke="#3b3631" stroke-width="15" stroke-linecap="round" opacity=".85"/>
+        <path d="M120 26 C 74 10, 26 38, 26 88" fill="none" stroke="#ebe5d9" stroke-width="2" opacity=".6"/>
+      </svg>
+      <div class="s3-name">Shashwat Goel</div>
+      <div class="s3-line">Computer science at Purdue. Smaller models, better-tuned chips.</div>
+      <div class="s3-items">
+        <div><b>eda-rl</b>ParaScalr, 2026</div>
+        <div><b>Chronos-2, 6x smaller</b>BirlaAI, 2026</div>
+        <div><b>ECLStat</b>published, 2025</div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Wabi-sabi</h3><p>Calm, lots of space, one brush mark. The opposite of busy. Close to minimalism, but warmer.</p></div>
+  </div>
+
+</div>
+
+<h3 class="sx-group">Loud</h3>
+<div class="sx-grid cards" data-multiselect>
+
+  <div class="card" data-choice="neo-brutalism" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s4">
+      <div class="s4-name">SHASHWAT GOEL</div>
+      <div class="s4-line">CS at Purdue. I make ML models smaller and use RL to tune how chips get built.</div>
+      <div class="s4-stk" style="right:34px;top:150px;background:#8ecaff;transform:rotate(3deg)"><b>eda-rl</b>RL tunes 27 chip build settings. ParaScalr, 2026</div>
+      <div class="s4-stk" style="right:250px;top:262px;background:#b8f07a;transform:rotate(-3deg)"><b>6x smaller</b>Chronos-2, 478 MB to 78 MB. BirlaAI, 2026</div>
+      <div class="s4-stk" style="right:40px;top:300px;background:#ffb35c;transform:rotate(2deg)"><b>ECLStat</b>Published 2025. Patent filed.</div>
+      <div class="s4-btn">SAY HI</div>
+    </div></div>
+    <div class="card-body"><h3>Neo-brutalism</h3><p>Thick outlines, flat colour, hard shadows, stickers. Playful and loud, but still very easy to read.</p></div>
+  </div>
+
+  <div class="card" data-choice="manga" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s5">
+      <div class="s5-pn s5-p1"><div class="s5-cap">CS @ PURDUE</div><div class="s5-name">SHASHWAT<br>GOEL</div></div>
+      <div class="s5-pn s5-tone">
+        <div class="s5-bub" style="left:18px;top:16px;width:230px">Summer 2026: I made Chronos-2 six times smaller!</div>
+        <div class="s5-sfx" style="right:14px;bottom:10px">SHRINK!</div>
+      </div>
+      <div class="s5-pn">
+        <div class="s5-bub" style="left:22px;top:12px;width:250px;border-radius:24px">Then I taught RL to tune 27 chip build settings.</div>
+        <div class="s5-foot">ECLStat: published 2025, patent filed</div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Manga panels</h3><p>Your work as a few comic panels, with speed lines and speech bubbles. For the anime fan. Very you, very bold.</p></div>
+  </div>
+
+  <div class="card" data-choice="synthwave" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s6">
+      <div class="s6-sun"></div>
+      <svg class="s6-grid" viewBox="0 0 720 171" width="720" height="171" style="position:absolute;left:0;top:279px"><rect width="720" height="171" fill="#12002b"/><g stroke="#ff3fd8" stroke-width="2"><line x1="120" y1="0" x2="-960" y2="171"/><line x1="140" y1="0" x2="-850" y2="171"/><line x1="160" y1="0" x2="-740" y2="171"/><line x1="180" y1="0" x2="-630" y2="171"/><line x1="200" y1="0" x2="-520" y2="171"/><line x1="220" y1="0" x2="-410" y2="171"/><line x1="240" y1="0" x2="-300" y2="171"/><line x1="260" y1="0" x2="-190" y2="171"/><line x1="280" y1="0" x2="-80" y2="171"/><line x1="300" y1="0" x2="30" y2="171"/><line x1="320" y1="0" x2="140" y2="171"/><line x1="340" y1="0" x2="250" y2="171"/><line x1="360" y1="0" x2="360" y2="171"/><line x1="380" y1="0" x2="470" y2="171"/><line x1="400" y1="0" x2="580" y2="171"/><line x1="420" y1="0" x2="690" y2="171"/><line x1="440" y1="0" x2="800" y2="171"/><line x1="460" y1="0" x2="910" y2="171"/><line x1="480" y1="0" x2="1020" y2="171"/><line x1="500" y1="0" x2="1130" y2="171"/><line x1="520" y1="0" x2="1240" y2="171"/><line x1="540" y1="0" x2="1350" y2="171"/><line x1="560" y1="0" x2="1460" y2="171"/><line x1="580" y1="0" x2="1570" y2="171"/><line x1="600" y1="0" x2="1680" y2="171"/><line x1="0" y1="1.7" x2="720" y2="1.7"/><line x1="0" y1="6.8" x2="720" y2="6.8"/><line x1="0" y1="15.3" x2="720" y2="15.3"/><line x1="0" y1="27.2" x2="720" y2="27.2"/><line x1="0" y1="42.5" x2="720" y2="42.5"/><line x1="0" y1="61.2" x2="720" y2="61.2"/><line x1="0" y1="83.3" x2="720" y2="83.3"/><line x1="0" y1="108.8" x2="720" y2="108.8"/><line x1="0" y1="137.7" x2="720" y2="137.7"/><line x1="0" y1="170.0" x2="720" y2="170.0"/></g></svg>
+      <div class="s6-name">SHASHWAT GOEL</div>
+      <div class="s6-sub">CS @ PURDUE / ML + HARDWARE</div>
+      <div class="s6-tracks"><span>EDA-RL</span><span>CHRONOS-2 / 6X</span><span>ECLSTAT</span></div>
+    </div></div>
+    <div class="card-body"><h3>Synthwave</h3><p>Neon, an 80s sunset, a glowing grid. Leans into music. Striking, but the look is a familiar one.</p></div>
+  </div>
+
+  <div class="card" data-choice="y2k" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s7">
+      <svg style="position:absolute;left:470px;top:30px" width="40" height="40" viewBox="0 0 40 40"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z" fill="#fff" stroke="#4f88cf" stroke-width="1.5"/></svg>
+      <svg style="position:absolute;left:640px;top:62px" width="22" height="22" viewBox="0 0 40 40"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z" fill="#fff" stroke="#4f88cf" stroke-width="2"/></svg>
+      <svg style="position:absolute;left:300px;top:330px" width="26" height="26" viewBox="0 0 40 40"><path d="M20 0 C22 14 26 18 40 20 C26 22 22 26 20 40 C18 26 14 22 0 20 C14 18 18 14 20 0Z" fill="#fff" stroke="#4f88cf" stroke-width="2"/></svg>
+      <div class="s7-name">Shashwat Goel</div>
+      <div class="s7-line">CS @ Purdue. Making ML models smaller and chips better-tuned.</div>
+      <div class="s7-win">
+        <div class="s7-bar">my_work.exe</div>
+        <div class="s7-row">eda-rl<span>RL tunes 27 chip build settings. ParaScalr, 2026</span></div>
+        <div class="s7-row">Chronos-2, 6x smaller<span>478 MB to 78 MB. BirlaAI, 2026</span></div>
+        <div class="s7-row">ECLStat<span>published 2025, patent filed</span></div>
+      </div>
+      <div class="s7-btns"><span class="s7-btn">email</span><span class="s7-btn">github</span><span class="s7-btn">linkedin</span></div>
+    </div></div>
+    <div class="card-body"><h3>Y2K</h3><p>Chrome lettering, glossy buttons, sparkles. Nostalgic and fun. Takes a light touch to stay readable.</p></div>
+  </div>
+
+</div>
+
+<h3 class="sx-group">Built from your own work</h3>
+<div class="sx-grid cards" data-multiselect>
+
+  <div class="card" data-choice="datasheet" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s8">
+      <div class="s8-hd"><b>SG-2028</b><span>Shashwat Goel</span><span>DATASHEET / REV. FALL 2026</span></div>
+      <div class="s8-title">CS student, Purdue University. ML and hardware, in both directions.</div>
+      <div class="s8-cols">
+        <div>
+          <div class="s8-sec">1  FEATURES</div>
+          <div class="s8-li">Model compression: Chronos-2 from 478 MB to 78 MB, under 1% more error</div>
+          <div class="s8-li">RL for chip builds: tunes 27 Yosys and OpenROAD settings</div>
+          <div class="s8-li">Published: ECLStat, Computers in Biology and Medicine, 2025</div>
+          <div class="s8-li">Patent filed, India</div>
+          <div class="s8-sec" style="margin-top:12px">3  OPERATING CONDITIONS</div>
+          <table class="s8-tbl">
+            <tr><td>Location</td><td>West Lafayette, IN</td></tr>
+            <tr><td>Prior sites</td><td>Hyderabad, Singapore, Palo Alto, Dehradun, Prayagraj</td></tr>
+          </table>
+        </div>
+        <div>
+          <div class="s8-sec">2  PIN CONFIGURATION</div>
+          <svg viewBox="0 0 300 250" width="100%">
+            <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#111">
+              <rect x="105" y="10" width="90" height="228" fill="#fff" stroke="#111" stroke-width="2"/>
+              <path d="M138 10 A12 12 0 0 0 162 10" fill="none" stroke="#111" stroke-width="2"/>
+              <text x="150" y="128" text-anchor="middle" transform="rotate(-90 150 128)" font-size="13" font-weight="600">SG-2028</text>
+              <g stroke="#111" stroke-width="2">
+                <line x1="88" y1="28" x2="105" y2="28"/><line x1="88" y1="56" x2="105" y2="56"/><line x1="88" y1="84" x2="105" y2="84"/><line x1="88" y1="112" x2="105" y2="112"/><line x1="88" y1="140" x2="105" y2="140"/><line x1="88" y1="168" x2="105" y2="168"/><line x1="88" y1="196" x2="105" y2="196"/><line x1="88" y1="224" x2="105" y2="224"/>
+                <line x1="195" y1="28" x2="212" y2="28"/><line x1="195" y1="56" x2="212" y2="56"/><line x1="195" y1="84" x2="212" y2="84"/><line x1="195" y1="112" x2="212" y2="112"/><line x1="195" y1="140" x2="212" y2="140"/><line x1="195" y1="168" x2="212" y2="168"/><line x1="195" y1="196" x2="212" y2="196"/><line x1="195" y1="224" x2="212" y2="224"/>
+              </g>
+              <g text-anchor="end"><text x="84" y="31">PYTHON</text><text x="84" y="59">PYTORCH</text><text x="84" y="87">OPENCV</text><text x="84" y="115">KOTLIN</text><text x="84" y="143">FLUTTER</text><text x="84" y="171">ARDUINO</text><text x="84" y="199">YOSYS</text><text x="84" y="227">GND</text></g>
+              <g><text x="216" y="31">VCC</text><text x="216" y="59">LINUCB</text><text x="216" y="87">QUANT</text><text x="216" y="115">DSP</text><text x="216" y="143">CV</text><text x="216" y="171">EDA</text><text x="216" y="199">NC</text><text x="216" y="227">NC</text></g>
+              <g font-size="8" fill="#666"><text x="110" y="31">1</text><text x="110" y="227">8</text><text x="182" y="31">16</text><text x="186" y="227">9</text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>Datasheet</h3><p>You, written up like a chip's datasheet: features, a pinout of your skills, operating conditions. A hardware joke a recruiter gets in one glance.</p></div>
+  </div>
+
+  <div class="card" data-choice="blueprint" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage" style="background:#123f86">
+      <svg viewBox="0 0 720 450" width="720" height="450" style="display:block">
+        <defs>
+          <pattern id="bpS" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#fff" stroke-opacity=".08"/></pattern>
+          <pattern id="bpL" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#fff" stroke-opacity=".16"/></pattern>
+          <marker id="bpA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9z" fill="#e8f0ff"/></marker>
+        </defs>
+        <rect width="720" height="450" fill="url(#bpS)"/><rect width="720" height="450" fill="url(#bpL)"/>
+        <rect x="14" y="14" width="692" height="422" fill="none" stroke="#e8f0ff" stroke-width="1.5"/>
+        <g fill="#e8f0ff" font-family="JetBrains Mono, monospace">
+          <text x="40" y="66" font-size="34" letter-spacing="5">SHASHWAT GOEL</text>
+          <line x1="40" y1="84" x2="376" y2="84" stroke="#e8f0ff" marker-start="url(#bpA)" marker-end="url(#bpA)"/>
+          <text x="208" y="102" font-size="11" text-anchor="middle" letter-spacing="2">CS / PURDUE / ECE MINOR</text>
+
+          <rect x="300" y="170" width="120" height="120" fill="none" stroke="#e8f0ff" stroke-width="2"/>
+          <rect x="320" y="190" width="80" height="80" fill="none" stroke="#e8f0ff" stroke-dasharray="4 3"/>
+          <g stroke="#e8f0ff" stroke-width="1.5">
+            <line x1="315" y1="160" x2="315" y2="170"/><line x1="335" y1="160" x2="335" y2="170"/><line x1="355" y1="160" x2="355" y2="170"/><line x1="375" y1="160" x2="375" y2="170"/><line x1="395" y1="160" x2="395" y2="170"/>
+            <line x1="315" y1="290" x2="315" y2="300"/><line x1="335" y1="290" x2="335" y2="300"/><line x1="355" y1="290" x2="355" y2="300"/><line x1="375" y1="290" x2="375" y2="300"/><line x1="395" y1="290" x2="395" y2="300"/>
+            <line x1="290" y1="185" x2="300" y2="185"/><line x1="290" y1="205" x2="300" y2="205"/><line x1="290" y1="225" x2="300" y2="225"/><line x1="290" y1="245" x2="300" y2="245"/><line x1="290" y1="265" x2="300" y2="265"/>
+            <line x1="420" y1="185" x2="430" y2="185"/><line x1="420" y1="205" x2="430" y2="205"/><line x1="420" y1="225" x2="430" y2="225"/><line x1="420" y1="245" x2="430" y2="245"/><line x1="420" y1="265" x2="430" y2="265"/>
+          </g>
+          <g stroke="#e8f0ff" fill="none"><polyline points="300,200 230,170 190,170"/><polyline points="420,215 500,165 530,165"/><polyline points="330,290 280,350 240,350"/></g>
+          <g font-size="12">
+            <circle cx="56" cy="170" r="11" fill="none" stroke="#e8f0ff"/><text x="56" y="174" text-anchor="middle">A</text>
+            <text x="74" y="160">eda-rl</text><text x="74" y="176" font-size="10.5">ParaScalr 2026</text><text x="74" y="190" font-size="10.5">RL tunes 27 build settings</text>
+            <circle cx="546" cy="165" r="11" fill="none" stroke="#e8f0ff"/><text x="546" y="169" text-anchor="middle">B</text>
+            <text x="564" y="155">Chronos-2, 6x</text><text x="564" y="171" font-size="10.5">BirlaAI 2026</text><text x="564" y="185" font-size="10.5">478 MB to 78 MB</text>
+            <circle cx="106" cy="350" r="11" fill="none" stroke="#e8f0ff"/><text x="106" y="354" text-anchor="middle">C</text>
+            <text x="124" y="340">ECLStat</text><text x="124" y="356" font-size="10.5">published 2025</text><text x="124" y="370" font-size="10.5">patent filed</text>
+          </g>
+          <g font-size="10" stroke="#e8f0ff" fill="none">
+            <rect x="470" y="352" width="222" height="70"/><line x1="470" y1="376" x2="692" y2="376"/><line x1="470" y1="399" x2="692" y2="399"/><line x1="581" y1="376" x2="581" y2="422"/>
+          </g>
+          <g font-size="10"><text x="478" y="368">TITLE  PORTFOLIO</text><text x="478" y="392">DRAWN  S. GOEL</text><text x="589" y="392">SCALE  1:1</text><text x="478" y="415">REV  FALL 2026</text><text x="589" y="415">SHEET  1 OF 1</text></g>
+        </g>
+      </svg>
+    </div></div>
+    <div class="card-body"><h3>Blueprint</h3><p>An engineering drawing with callouts to your work and a title block. The hardware side of you, drawn to scale.</p></div>
+  </div>
+
+  <div class="card" data-choice="liner-notes" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s10">
+      <div class="s10-disc"></div>
+      <div class="s10-sleeve"><b>SG</b><span>SELECTED WORKS</span></div>
+      <div class="s10-r">
+        <div class="s10-name">SHASHWAT GOEL</div>
+        <div class="s10-sub">Computer science, Purdue University</div>
+        <div class="s10-side">SIDE A: INDUSTRY</div>
+        <div class="s10-tr"><span>A1</span><span>eda-rl <i>/ ParaScalr</i></span><i>2026</i></div>
+        <div class="s10-tr"><span>A2</span><span>Chronos-2, six times smaller <i>/ BirlaAI</i></span><i>2026</i></div>
+        <div class="s10-tr"><span>A3</span><span>Pesticide residue app <i>/ Sensome</i></span><i>2023</i></div>
+        <div class="s10-side">SIDE B: RESEARCH</div>
+        <div class="s10-tr"><span>B1</span><span>ECLStat <i>/ published</i></span><i>2025</i></div>
+        <div class="s10-tr"><span>B2</span><span>ECLStat patent <i>/ filed, India</i></span><i>2024</i></div>
+      </div>
+      <div class="s10-cred">Trumpet, keyboard and guitar: S. Goel. Recorded in West Lafayette, Indiana.</div>
+    </div></div>
+    <div class="card-body"><h3>Liner notes</h3><p>The back of a record sleeve. Your work is the tracklist: Side A is industry, Side B is research. Ties in the musician.</p></div>
+  </div>
+
+  <div class="card" data-choice="bento" onclick="toggleSelect(this)">
+    <div class="sx-frame"><div class="sx-stage s11">
+      <div class="s11-t" style="grid-column:1/3;grid-row:1/3;padding:20px">
+        <div style="font-size:36px;font-weight:700;letter-spacing:-.02em;line-height:1">Shashwat Goel</div>
+        <div style="font-size:15px;line-height:1.45;margin-top:12px;color:#444">CS at Purdue. I make ML models smaller and use RL to tune how chips get built.</div>
+        <div style="position:absolute;left:20px;bottom:18px;font:11px 'JetBrains Mono',monospace;display:flex;gap:16px">email<span>github</span><span>linkedin</span></div>
+      </div>
+      <div class="s11-t" style="grid-column:3/5;background:#151515;color:#fff"><div class="s11-k">SUMMER 2026 / PARASCALR</div><div style="font-size:17px;line-height:1.3">eda-rl: RL that tunes 27 Yosys and OpenROAD settings</div></div>
+      <div class="s11-t" style="background:#ff6a3d;color:#fff"><div style="font-size:44px;font-weight:700;line-height:1">6x</div><div style="font-size:11.5px;margin-top:6px">Chronos-2, smaller. BirlaAI, 2026</div></div>
+      <div class="s11-t"><div class="s11-k">PAPER</div><div style="font-weight:700;font-size:16px">ECLStat</div><div style="font-size:11.5px;color:#555;margin-top:4px">published 2025, patent filed</div></div>
+      <div class="s11-t"><div class="s11-k">NOW</div><div style="font-size:12px;line-height:1.35">music source separation, AI for Music</div></div>
+      <div class="s11-t"><div class="s11-k">HOME WAS</div><div style="font-size:12px;line-height:1.35">Hyderabad, Singapore, Palo Alto, Dehradun, Prayagraj</div></div>
+      <div class="s11-t"><div class="s11-k">PLAYS</div><div style="font-size:12px;line-height:1.35">trumpet, keyboard, guitar</div></div>
+      <div class="s11-t"><div class="s11-k">GITHUB</div><div class="s11-gh">
+        <i class="a"></i><i></i><i class="b"></i><i class="a"></i><i class="c"></i><i></i><i class="a"></i><i class="b"></i><i></i><i class="a"></i><i class="b"></i><i class="c"></i>
+        <i></i><i class="b"></i><i class="a"></i><i></i><i class="b"></i><i class="c"></i><i class="a"></i><i></i><i class="b"></i><i class="a"></i><i></i><i class="b"></i>
+        <i class="a"></i><i class="c"></i><i></i><i class="a"></i><i></i><i class="b"></i><i class="b"></i><i class="a"></i><i class="c"></i><i></i><i class="a"></i><i class="b"></i>
+      </div></div>
+    </div></div>
+    <div class="card-body"><h3>Bento grid</h3><p>Tiles of different sizes, each holding one fact. The quickest to scan, but also the most common portfolio layout right now.</p></div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  function fit() {
+    document.querySelectorAll('.sx-frame').forEach(function (f) {
+      var st = f.querySelector('.sx-stage');
+      if (st) st.style.transform = 'scale(' + (f.clientWidth / 720) + ')';
+    });
+  }
+  window.addEventListener('resize', fit);
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  setTimeout(fit, 300);
+})();
+</script>

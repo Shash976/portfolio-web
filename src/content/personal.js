@@ -2,7 +2,9 @@
 //
 // Every state below is one a card can actually be in. None of them is filler:
 // a card that cannot load says why and points at the real profile, and no card
-// ever shows a number it did not fetch.
+// ever shows a number it did not fetch. LeetCode and Spotify need the proxy;
+// with none configured they are not rendered at all, so they have no
+// "unconfigured" copy.
 
 export const personal = {
   eyebrow: 'outside the lab',
@@ -21,9 +23,6 @@ export const personal = {
     title: 'LeetCode',
     rows: ['Easy', 'Medium', 'Hard'],
     totalLabel: 'Solved',
-    unconfigured:
-      'LeetCode does not allow browser requests, so these counts load through a ' +
-      'proxy that is not connected yet.',
     error: 'The proxy did not answer.',
     link: 'see the profile',
   },
@@ -40,7 +39,6 @@ export const personal = {
     title: 'Now Playing',
     loading: 'checking',
     idle: 'nothing playing',
-    unconfigured: 'not connected',
     error: 'no answer',
   },
 }

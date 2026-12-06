@@ -3,6 +3,7 @@ import AnimatedText from './AnimatedText'
 import HandwrittenName from './HandwrittenName'
 import { hasHandwriting } from '../data/handwriting'
 import { parseRich } from './Rich'
+import LinkRow from './LinkRow'
 import { hero } from '../content/hero'
 
 /**
@@ -38,6 +39,7 @@ export default function Hero() {
           <AnimatedText as="p" className="hero-paragraph" charMs={6} delay={300}>
             {parseRich(hero.opening)}
           </AnimatedText>
+          <LinkRow links={hero.links} className="hero-links" />
         </div>
       </div>
     </section>

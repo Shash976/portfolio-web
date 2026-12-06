@@ -165,7 +165,7 @@ component to change a sentence or a colour, the split has been violated.
 
 - **Copy.** One file per section, plain string exports. Components hold no prose
   at all -- including every state string for the live-data cards
-  (`unconfigured`, `error`, `empty`, `idle`, `loading`) in `personal.js`.
+  (`error`, `empty`, `idle`, `loading`) in `personal.js`.
 - **Styles.** Plain global CSS, prefixed class names, one file per component,
   stitched by `src/styles/index.css` in a fixed order (base, then type, then
   components). Not CSS modules.
@@ -204,6 +204,9 @@ Three voices, each with one job. Keep them apart.
 - **Never a bare `<img>`.** Use `src/components/Snapshot.jsx`, which keeps the
   frame on the 28px grid and removes itself if the file is missing. Every image
   on this site is optional and additive; none is configured by default.
+- **No empty frames on the live page.** A margin print with `src: null` is left
+  out entirely (`content/marginalia.js`). Set `VITE_PRINT_PLACEHOLDERS=on` in
+  `.env` to see the placeholder frames while placing photos.
 - **Red and blue pen mean something.** On a tag, blue is "published" and red
   is "patent filed". In prose, red is the correction pen -- "this is the
   point". Neither is ever decorative.
@@ -257,8 +260,16 @@ and the two toggles need about 107px more than an 88px margin either side
 leaves on a 900px sheet. Resolved by
 halving the **right** padding above 1001px only. The left edge is the page's
 spine -- the logo, the rules, the dividers and every heading resolve from it --
-so it never moves. Current slack is 44px; if you add a nav item or lengthen a
-label, re-measure.
+so it never moves.
+
+The gap between links (`.nav-links`, 12px) must stay clearly wider than the
+word space inside a two-word label (`word-spacing: -.25em` on `.nav-link`,
+about 4.3px). At the old 6.4px gap, "OFF HOURS WRITE BACK" read as four links.
+
+Free space between the last link and the toggles, measured 2026-11-08 at
+1001px and 1440px: **49px** (`.nav-right` left minus `.nav-links` right; the
+container's own 9.6px gap is inside that figure). If you add a nav item or
+lengthen a label, re-measure.
 
 ---
 
@@ -283,8 +294,10 @@ Set `VITE_PROXY_BASE` in `.env`, no trailing slash.
 - **GitHub** -- fine as-is via the jogruber contributions API. Needs no proxy,
   and so has no `unconfigured` state.
 
-**With no proxy configured, LeetCode and Spotify report `unconfigured` and
-explain themselves. That is the designed state, not a breakage.**
+**With no proxy configured, the LeetCode and Spotify cards are not rendered at
+all** (`hasProxy` in `Personal.jsx`), and Off Hours shows two cards. The hooks
+still report `unconfigured`, but nothing displays it: explaining CORS to a
+visitor read as a broken page. (Changed 2026-11-08.)
 
 ---
 

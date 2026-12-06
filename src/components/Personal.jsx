@@ -4,7 +4,12 @@ import { useLeetCode } from '../hooks/useLeetCode'
 import { useAniList }  from '../hooks/useAniList'
 import { useSpotify }  from '../hooks/useSpotify'
 import { personal } from '../content/personal'
-import { GH_USER, LC_USER, AL_USER, LC_PROFILE_URL, AL_PROFILE_URL } from '../config'
+import { GH_USER, LC_USER, AL_USER, LC_PROFILE_URL, AL_PROFILE_URL, PROXY_BASE } from '../config'
+
+// LeetCode and Spotify can only be reached through the proxy. Without one they
+// have nothing true to show, so they stay off the page rather than explaining
+// the plumbing to a visitor. GitHub and AniList work from the browser.
+const hasProxy = Boolean(PROXY_BASE)
 
 function Skeleton({ rows = 3 }) {
   return (
@@ -82,12 +87,13 @@ export default function Personal() {
         </div>
 
         {/* LeetCode */}
+        {hasProxy && (
         <div className="personal-card">
           <h3 className="personal-card-title">{t.leetcode.title}</h3>
           {leetcode.status === 'loading' && <Skeleton rows={4} />}
-          {(leetcode.status === 'error' || leetcode.status === 'unconfigured') && (
+          {leetcode.status === 'error' && (
             <Fallback
-              message={leetcode.status === 'unconfigured' ? t.leetcode.unconfigured : t.leetcode.error}
+              message={t.leetcode.error}
               href={LC_PROFILE_URL}
               linkLabel={t.leetcode.link}
             />
@@ -101,6 +107,7 @@ export default function Personal() {
             </div>
           )}
         </div>
+        )}
 
         {/* AniList */}
         <div className="personal-card">
@@ -126,6 +133,7 @@ export default function Personal() {
         </div>
 
         {/* Spotify */}
+        {hasProxy && (
         <div className="personal-card">
           <h3 className="personal-card-title">{t.spotify.title}</h3>
           <div className={`cassette${spotify.status === 'playing' ? ' cassette-playing' : ''}`}>
@@ -160,6 +168,7 @@ export default function Personal() {
             </div>
           </div>
         </div>
+        )}
 
       </div>
     </Section>

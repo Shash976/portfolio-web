@@ -83,9 +83,10 @@
 .exp-date-pencil { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .05em; color: var(--pencil); text-transform: uppercase; white-space: nowrap; }
 .exp-summary { font-family: var(--font-body); font-size: 1rem; line-height: var(--line-unit); color: var(--ink); max-width: var(--measure); }
 .exp-list { list-style: none; padding: 0; margin: var(--line-unit) 0 0 0; }
+/* Full ink, like .lab-project-desc: the bullets carry the numbers. */
 .exp-item {
   font-family: var(--font-body); font-size: 1rem;
-  line-height: var(--line-unit); color: var(--ink-2);
+  line-height: var(--line-unit); color: var(--ink);
   position: relative; padding-left: 1.6rem;
   max-width: var(--measure);
 }

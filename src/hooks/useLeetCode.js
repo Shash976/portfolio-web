@@ -7,7 +7,8 @@ import { PROXY_BASE } from '../config'
  * leetcode.com/graphql sends no Access-Control-Allow-Origin header, so calling
  * it from the browser fails on every load regardless of the handle. This hook
  * only ever talks to the proxy; when no proxy is configured it reports
- * 'unconfigured' so the card can say something true instead of "offline".
+ * 'unconfigured' and makes no request. Personal.jsx does not render the card
+ * at all in that case.
  *
  * status: 'loading' | 'loaded' | 'unconfigured' | 'error'
  */

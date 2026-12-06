@@ -22,8 +22,8 @@ export const GA_MEASUREMENT_ID = ''
 //   GET  {base}/anilist?user=<handle>    -> { entries: [{ title, progress, episodes }] }
 //   GET  {base}/spotify/now-playing      -> { playing, title, artist, progressMs, durationMs }
 //
-// Until it is set, those three cards say so and link out to the real profile
-// rather than showing a permanently broken state.
+// Until it is set, the LeetCode and Spotify cards are not rendered at all, and
+// AniList calls its API directly from the browser.
 export const PROXY_BASE = import.meta.env.VITE_PROXY_BASE ?? ''
 
 export const LC_PROFILE_URL = `https://leetcode.com/u/${LC_USER}/`

@@ -51,9 +51,11 @@
   line-height: var(--line-unit); margin: 0;
   max-width: var(--measure);
 }
+/* Full ink: this is where the results are. --ink-2 is for things a reader can
+   skip, and nobody should skip "matched manual ImageJ within 1%". */
 .lab-project-desc {
   font-family: var(--font-body); font-size: 1rem;
-  line-height: var(--line-unit); color: var(--ink-2); margin: 0;
+  line-height: var(--line-unit); color: var(--ink); margin: 0;
   max-width: var(--measure);
 }
 /* Same per-chip rotation variety as .exp-pills and .skills-pills, scoped to

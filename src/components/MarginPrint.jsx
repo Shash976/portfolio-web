@@ -5,8 +5,9 @@ import { useState } from 'react'
  *
  * Two states beyond the obvious one:
  *
- *   src: null      no file yet. Renders a placeholder frame -- clearly
- *                  unfinished, so an empty margin never looks like a bug.
+ *   src: null      no file yet. Renders a placeholder frame. Such prints only
+ *                  reach this component with VITE_PRINT_PLACEHOLDERS=on --
+ *                  content/marginalia.js drops them otherwise.
  *   src set, 404   the print reports up and is removed along with its thread.
  *                  Snapshot removes itself the same way; here the thread has to
  *                  go with it, or a broken path leaves a line pointing at
